@@ -1,4 +1,661 @@
-[... earlier output omitted: 658 lines, 43331 characters dropped from the start ...]
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#12402A">
+<title>Loppisbordet 7.0 — Snabbkassa, Lager &amp; Digitalt Kvitto</title>
+<style>
+:root {
+  --cream: #FBF6EC;
+  --paper: #FFFDF8;
+  --soft: #F3EAD9;
+  --border: #E2D6BE;
+  --green: #12402A;
+  --green-mid: #1B5A3C;
+  --green-soft: #E6F2EC;
+  --yellow: #FDE047;
+  --yellow-deep: #FACC15;
+  --stamp: #9F2B2B;
+  --ink: #172B20;
+  --muted: #5A6B60;
+  --danger: #B91C1C;
+  --danger-bg: #FEF2F2;
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-pill: 999px;
+  --shadow: 0 10px 28px rgba(18, 64, 42, 0.08);
+  --shadow-lg: 0 22px 48px rgba(18, 64, 42, 0.18);
+  --serif: Georgia, "Palatino Linotype", Palatino, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; background: var(--cream); color: var(--ink);
+  font-family: var(--sans); -webkit-font-smoothing: antialiased;
+  overflow-x: hidden; min-height: 100vh;
+}
+button, input, select { font-family: inherit; color: inherit; }
+button {
+  cursor: pointer; border: none; background: none;
+  transition: transform 130ms var(--ease), box-shadow 170ms var(--ease), background-color 150ms ease, border-color 150ms ease;
+}
+button:active { transform: scale(0.96); }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2.5px solid var(--green); outline-offset: 2px; }
+
+.storage-banner {
+  display: none; background: var(--danger-bg); border-bottom: 1.5px solid #FECACA;
+  color: var(--danger); padding: 10px 20px; font-size: 13.5px; font-weight: 700;
+  align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+.storage-banner.visible { display: flex; }
+.storage-banner button { background: var(--danger); color: #fff; padding: 7px 14px; border-radius: var(--radius-pill); font-weight: 700; font-size: 12.5px; }
+
+/* DESKTOP SHELL */
+.desktop-shell { max-width: 1420px; margin: 0 auto; padding: 0 22px 32px; }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 14px 0; border-bottom: 1.5px solid var(--border); flex-wrap: wrap;
+}
+.brand-wrap { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.brand { font-family: var(--serif); font-size: 28px; font-weight: 900; color: var(--green); letter-spacing: -0.02em; }
+.tagline {
+  font-size: 10.5px; font-weight: 800; letter-spacing: 0.14em; color: var(--muted);
+  border-left: 1.5px solid var(--border); padding-left: 14px; line-height: 1.35; text-transform: uppercase;
+}
+.top-right { display: flex; align-items: center; gap: 14px; }
+.loc-pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px;
+  border-radius: var(--radius-pill); background: var(--paper); border: 1.5px solid var(--border);
+  font-size: 13.5px; font-weight: 700; color: var(--green);
+}
+
+.workspace { display: grid; grid-template-columns: 185px minmax(0, 1fr) 340px; gap: 18px; padding-top: 18px; align-items: start; }
+.sidebar { display: flex; flex-direction: column; gap: 5px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 12px;
+  font-size: 14.5px; font-weight: 700; color: var(--green); text-align: left; width: 100%; min-height: 44px;
+}
+.nav-item:hover { background: rgba(18, 64, 42, 0.07); }
+.nav-item.active { background: var(--yellow); color: var(--green); box-shadow: 0 4px 12px rgba(250, 204, 21, 0.35); }
+
+.center-col { min-width: 0; }
+.view-panel { display: none; animation: fadeIn 200ms var(--ease); }
+.view-panel.active { display: block; }
+
+.page-title {
+  font-family: var(--serif); font-size: 36px; font-weight: 900; color: var(--green);
+  margin: 0 0 14px; display: inline-block; position: relative;
+}
+.page-title::after {
+  content: ""; display: block; width: 120px; height: 5px; margin-top: 3px;
+  background: var(--yellow); border-radius: 99px;
+}
+
+.products-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.prod-card {
+  border-radius: 18px; padding: 14px 14px 12px; border: 1.5px solid rgba(18, 64, 42, 0.1);
+  display: flex; flex-direction: column; justify-content: space-between; min-height: 192px;
+  text-align: left; position: relative; overflow: hidden; box-shadow: 0 6px 16px rgba(18, 64, 42, 0.06);
+}
+.prod-card:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(18, 64, 42, 0.12); border-color: var(--green); }
+.prod-card.sold-out { opacity: 0.5; filter: grayscale(0.4); }
+.prod-stock {
+  position: absolute; top: 10px; right: 10px; font-size: 11px; font-weight: 800;
+  padding: 3px 8px; border-radius: var(--radius-pill); background: rgba(255,255,255,0.85); color: var(--green);
+}
+.prod-art {
+  height: 110px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px;
+}
+.prod-art img { max-height: 104px; max-width: 100%; border-radius: 10px; object-fit: cover; }
+.prod-no-photo {
+  width: 74px; height: 74px; border-radius: 14px; border: 1.5px dashed rgba(18, 64, 42, 0.35);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 800; color: var(--green); text-align: center; padding: 4px;
+}
+.prod-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.prod-name { font-size: 16px; font-weight: 800; color: var(--green); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.price-tag {
+  background: var(--yellow); color: var(--green); font-size: 14px; font-weight: 900;
+  padding: 4px 10px; border-radius: 9px; white-space: nowrap; box-shadow: 0 2px 6px rgba(18, 64, 42, 0.1);
+}
+
+/* Scalloped Vintage Paper Receipt Cart */
+.receipt-card {
+  background: var(--paper); border: 1.5px solid var(--border); border-radius: 16px;
+  padding: 20px 18px; box-shadow: var(--shadow); position: relative;
+  background-image: radial-gradient(circle at 12px 0, var(--cream) 6px, transparent 6.5px),
+                    radial-gradient(circle at 12px 100%, var(--cream) 6px, transparent 6.5px);
+  background-size: 24px 100%; background-repeat: repeat-x;
+}
+.receipt-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.receipt-title { font-family: var(--serif); font-size: 23px; font-weight: 900; color: var(--green); margin: 0; }
+.cart-badge {
+  background: var(--green); color: var(--yellow); font-size: 12px; font-weight: 900;
+  padding: 3px 9px; border-radius: var(--radius-pill);
+}
+.cart-badge.bounce { animation: badgeBounce 280ms var(--ease); }
+.cart-list { display: flex; flex-direction: column; gap: 8px; min-height: 76px; margin-bottom: 14px; }
+.cart-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding-bottom: 8px; border-bottom: 1px dashed var(--border); font-size: 14.5px; font-weight: 700;
+  animation: slideIn 200ms var(--ease);
+}
+.cart-remove { width: 26px; height: 26px; border-radius: 50%; background: var(--soft); color: var(--green); font-weight: 900; font-size: 14px; }
+
+.total-row { display: flex; align-items: center; justify-content: space-between; margin: 12px 0 10px; }
+.total-lbl { font-size: 17px; font-weight: 800; color: var(--green); }
+.total-val {
+  background: var(--yellow); color: var(--green); font-family: var(--serif);
+  font-size: 26px; font-weight: 900; padding: 4px 14px; border-radius: 12px;
+}
+.discount-note { font-size: 12.5px; font-weight: 700; color: var(--green-mid); text-align: right; margin-bottom: 8px; }
+
+.pay-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.pay-opt {
+  min-height: 44px; border-radius: 11px; border: 1.5px solid var(--border); background: #fff;
+  font-size: 14px; font-weight: 800; color: var(--green); display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.pay-opt.active { background: var(--green); color: #fff; border-color: var(--green); }
+
+.swish-box {
+  display: none; background: var(--soft); border: 1.5px solid var(--border); border-radius: 14px;
+  padding: 14px; margin-bottom: 12px; font-size: 13px; color: var(--ink);
+}
+.swish-box.visible { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.swish-empty-txt { font-size: 13px; line-height: 1.45; color: var(--ink); max-width: 310px; }
+.swish-upload-btn {
+  width: 100%; min-height: 48px; padding: 10px 16px; border-radius: 12px;
+  background: var(--green); color: #fff; font-size: 14.5px; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  box-shadow: 0 6px 16px rgba(18, 64, 42, 0.2); border: 0; cursor: pointer;
+}
+.swish-upload-btn:hover { background: var(--green-mid); }
+.swish-amount-pill {
+  font-size: 15px; font-weight: 900; color: var(--green);
+  background: #fff; border: 1.5px solid rgba(18, 64, 42, 0.16);
+  padding: 6px 14px; border-radius: 999px;
+}
+.swish-amount-pill.empty { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.swish-qr-btn {
+  padding: 0; border: 0; background: transparent; cursor: pointer;
+  border-radius: 16px; display: inline-flex; align-items: center; justify-content: center;
+  max-width: 100%;
+}
+.swish-qr-img {
+  display: block; width: min(100%, 230px); height: auto; border-radius: 16px;
+  border: 2px solid rgba(18, 64, 42, 0.14); box-shadow: 0 8px 22px rgba(18, 64, 42, 0.16);
+  background: #fff; filter: none !important; opacity: 1 !important;
+}
+.swish-qr-actions {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; max-width: 260px;
+}
+.swish-act-btn {
+  min-height: 44px; padding: 8px 10px; border-radius: 10px; font-size: 13px; font-weight: 800;
+  border: 1.5px solid var(--green); background: #fff; color: var(--green); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+}
+.swish-act-btn:hover { background: rgba(18, 64, 42, 0.06); }
+.swish-act-btn.danger { border-color: rgba(185, 28, 28, 0.35); color: #b91c1c; }
+.swish-act-btn.danger:hover { background: rgba(185, 28, 28, 0.06); }
+.swish-hint { font-size: 11.5px; color: var(--muted); line-height: 1.35; max-width: 300px; }
+.swish-settings-box {
+  background: var(--soft); border: 1px solid var(--border); border-radius: 12px;
+  padding: 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px;
+}
+body.sunlight-mode .swish-upload-btn { background: #000 !important; color: #fff !important; border: 2.5px solid #000 !important; }
+body.sunlight-mode .swish-act-btn { background: #fff !important; color: #000 !important; border: 2px solid #000 !important; }
+body.sunlight-mode .swish-amount-pill { background: #ffea00 !important; color: #000 !important; border: 2px solid #000 !important; }
+body.sunlight-mode .swish-qr-img { filter: none !important; border: 3px solid #000 !important; background: #fff !important; box-shadow: none !important; }
+
+.btn-forest {
+  width: 100%; min-height: 48px; border-radius: 12px; background: var(--green); color: #fff;
+  font-size: 15.5px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  box-shadow: 0 8px 20px rgba(18, 64, 42, 0.22);
+}
+.btn-forest:hover { background: var(--green-mid); transform: translateY(-1px); }
+.btn-forest:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+.btn-outline {
+  width: 100%; min-height: 44px; border-radius: 12px; border: 1.5px solid var(--green);
+  background: transparent; color: var(--green); font-size: 14px; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+}
+.btn-outline:hover { background: rgba(18, 64, 42, 0.06); }
+.btn-yellow {
+  min-height: 48px; border-radius: 12px; background: var(--yellow); color: var(--green);
+  font-size: 15px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: 1.5px solid rgba(18, 64, 42, 0.14);
+}
+.btn-yellow:hover { background: var(--yellow-deep); }
+
+/* Confirmed Digital Receipt Card (shown ONLY after explicit confirmation) */
+.confirmed-receipt {
+  display: none; text-align: center; padding: 24px 18px 22px; border-radius: 16px;
+  background: #FFFDF7; border: 1.5px solid var(--border); box-shadow: var(--shadow);
+  background-image: radial-gradient(circle at 12px 0, var(--cream) 6px, transparent 6.5px), radial-gradient(circle at 12px 100%, var(--cream) 6px, transparent 6.5px);
+  background-size: 24px 100%; background-repeat: repeat-x;
+  animation: popIn 260ms var(--ease);
+}
+.confirmed-receipt.visible { display: block; }
+.rec-check {
+  width: 54px; height: 54px; border-radius: 50%; background: var(--yellow); color: var(--green);
+  display: inline-flex; align-items: center; justify-content: center; margin-bottom: 8px;
+}
+.rec-sum {
+  font-family: var(--serif); font-size: 38px; font-weight: 900; color: var(--green);
+  margin: 8px 0 12px; display: inline-block; border-bottom: 4px solid var(--yellow);
+}
+
+.info-card { background: var(--paper); border: 1.5px solid var(--border); border-radius: 16px; padding: 16px; box-shadow: var(--shadow); margin-bottom: 12px; }
+.stock-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.stock-table th, .stock-table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+.stock-table input[type="number"] { width: 76px; min-height: 36px; padding: 4px 8px; border-radius: 8px; border: 1.5px solid var(--border); font-weight: 700; }
+
+.feedback-bar {
+  display: none; padding: 10px 14px; border-radius: 12px; margin-bottom: 12px;
+  font-size: 13.5px; font-weight: 700; background: var(--green-soft); color: var(--green); border: 1px solid #A7F3D0;
+}
+.feedback-bar.visible { display: block; }
+.empty-state { display: none; text-align: center; padding: 38px 20px; background: var(--paper); border: 1.5px dashed var(--border); border-radius: 18px; }
+.empty-state.visible { display: block; }
+
+/* ================= MOBILE SUNLIGHT POS SHELL ================= */
+.mobile-shell {
+  display: none; min-height: 100vh; background: var(--cream);
+  padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+}
+.m-topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: max(18px, calc(env(safe-area-inset-top, 0px) + 12px)) 16px 8px;
+}
+.m-menu-btn {
+  width: 48px; height: 48px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--paper); border: 1.5px solid var(--border); color: var(--green);
+}
+.m-view { display: none; padding: 6px 16px 18px; }
+.m-view.active { display: block; animation: fadeIn 180ms var(--ease); }
+
+.m-pos-hero { text-align: center; padding: 4px 0 12px; }
+.m-kicker { font-size: 11.5px; font-weight: 800; letter-spacing: 0.16em; color: var(--muted); text-transform: uppercase; margin-top: 4px; }
+.m-total {
+  font-family: var(--serif); font-size: 54px; font-weight: 900; color: var(--green);
+  line-height: 1.05; margin: 4px 0 6px; display: inline-block; position: relative;
+}
+.m-total::after {
+  content: ""; display: block; height: 6px; background: var(--yellow); border-radius: 99px; margin-top: 2px;
+}
+.m-quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 14px; }
+.m-quick-btn { min-height: 52px; font-size: 17px; }
+.m-chip-row { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+.m-chip {
+  flex-shrink: 0; min-height: 44px; padding: 6px 12px; border-radius: 11px;
+  border: 1.5px solid var(--border); background: var(--paper); font-size: 13.5px; font-weight: 800; color: var(--green);
+}
+
+.m-bottom-nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  background: rgba(255, 253, 248, 0.96); backdrop-filter: blur(10px);
+  border-top: 1.5px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr);
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+}
+.m-nav-btn {
+  min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; color: var(--muted); font-size: 11px; font-weight: 800; border-radius: 11px;
+}
+.m-nav-btn.active { color: var(--green); background: var(--yellow); }
+
+/* Modals / Sheets */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(18, 64, 42, 0.52); backdrop-filter: blur(4px);
+  display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+}
+.modal-backdrop.open { display: flex; animation: fadeIn 160ms ease; }
+.sheet-card {
+  width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto;
+  background: var(--paper); border: 1.5px solid var(--border); border-radius: 24px; padding: 22px; box-shadow: var(--shadow-lg);
+}
+.sheet-handle { width: 42px; height: 4px; border-radius: 4px; background: var(--border); margin: -8px auto 14px; }
+.sheet-title { font-family: var(--serif); font-size: 24px; font-weight: 900; color: var(--green); margin: 0 0 12px; text-align: center; }
+.bundle-input-wrap {
+  background: #FEF3C7; border: 2px solid var(--yellow-deep); border-radius: 16px;
+  padding: 10px 14px; display: flex; align-items: center; justify-content: center; gap: 6px; margin: 10px 0 8px;
+}
+.bundle-input-wrap input {
+  width: 120px; border: none; background: transparent; font-family: var(--serif);
+  font-size: 38px; font-weight: 900; color: var(--green); text-align: center;
+}
+.field { margin-bottom: 12px; }
+.field label { display: block; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 4px; }
+.field input { width: 100%; min-height: 42px; padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--border); font-size: 14px; background: #fff; }
+.form-err { display: none; color: var(--danger); background: var(--danger-bg); border: 1px solid #FECACA; padding: 8px 11px; border-radius: 9px; font-size: 13px; font-weight: 700; margin-bottom: 10px; }
+.form-err.visible { display: block; }
+.toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; font-weight: 700; }
+.toggle-row input { width: 20px; height: 20px; accent-color: var(--green); }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes badgeBounce { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.24); } }
+@keyframes popIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+
+@media (max-width: 1024px) and (min-width: 769px) {
+  .workspace { grid-template-columns: 1fr; }
+  .sidebar { flex-direction: row; overflow-x: auto; }
+}
+@media (max-width: 768px) {
+  .desktop-shell { display: none !important; }
+  .mobile-shell { display: block; }
+  .modal-backdrop { align-items: flex-end; padding: 0; }
+  .sheet-card { max-width: 100%; border-radius: 26px 26px 0 0; padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after { animation: none !important; transition: none !important; }
+
+/* === 7.0+ AUDIT UPGRADE: Äkta Swish-QR, Solljusläge, Växelräknare, A4-Prislappar & Avgränsning === */
+body.sunlight-mode {
+  --bg: #ffffff;
+  --cream: #ffffff;
+  --card: #ffffff;
+  --green: #000000;
+  --green-dark: #000000;
+  --ink: #000000;
+  --muted: #111111;
+  --border: #000000;
+  --yellow: #ffea00;
+  background: #ffffff !important;
+  color: #000000 !important;
+}
+body.sunlight-mode .prod-card, body.sunlight-mode .receipt-card, body.sunlight-mode .info-card, body.sunlight-mode .swish-box, body.sunlight-mode .cash-box, body.sunlight-mode .pay-opt, body.sunlight-mode .btn-outline {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 2.5px solid #000000 !important;
+  box-shadow: none !important;
+}
+body.sunlight-mode .btn-forest, body.sunlight-mode .pay-opt.active {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border: 2.5px solid #000000 !important;
+}
+body.sunlight-mode .btn-yellow {
+  background: #ffea00 !important;
+  color: #000000 !important;
+  border: 2.5px solid #000000 !important;
+}
+.sun-btn { min-height: 44px; padding: 6px 14px; border-radius: 999px; border: 1.5px solid var(--border); background: #fff; color: var(--green); font-weight: 800; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+body.sunlight-mode .sun-btn { background: #000; color: #ffea00; border-color: #000; }
+.qr-wrap { flex-shrink: 0; background: #fff; padding: 4px; border-radius: 8px; border: 1.5px solid rgba(18,64,42,0.18); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.qr-wrap svg { display: block; width: 88px; height: 88px; }
+.cash-box { display: none; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: #f8f4e8; border: 1.5px solid var(--border); margin-bottom: 12px; }
+.cash-box.visible { display: flex; }
+.cash-bills { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 6px; }
+.cash-bill-btn { min-height: 44px; min-width: 0; padding: 0 2px; border-radius: 9px; border: 1.5px solid var(--border); background: #fff; color: var(--green); font-weight: 800; font-size: 14px; cursor: pointer; }
+.cash-bill-btn:active { transform: scale(0.96); }
+.cash-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.cash-chips:empty { display: none; }
+.cash-chip { min-height: 36px; padding: 4px 10px; border-radius: 999px; border: 1.5px solid var(--green); background: #fff8dc; color: var(--green); font-weight: 800; font-size: 13px; cursor: pointer; }
+.cash-chips .cash-chip { position: relative; min-height: 44px; padding: 6px 20px 6px 14px; display: inline-flex; align-items: center; justify-content: center; line-height: 1.1; }
+.cash-chips .cash-chip span { position: absolute; right: 6px; bottom: 4px; width: 12px; height: 12px; display: flex; align-items: center; justify-content: center; font-size: 11px; line-height: 1; font-weight: 700; opacity: .7; pointer-events: none; }
+.cash-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.cash-tool-btn { min-height: 44px; border-radius: 9px; border: 1.5px dashed var(--border); background: transparent; color: var(--green); font-weight: 800; font-size: 13.5px; cursor: pointer; }
+.cash-tool-btn:disabled { opacity: .45; cursor: default; }
+.m-quick-label { font-size: 13px; font-weight: 800; color: var(--green); margin: 4px 0 0; }
+body.sunlight-mode .cash-bill-btn, body.sunlight-mode .cash-chip, body.sunlight-mode .cash-tool-btn { background: #fff !important; color: #000 !important; border: 2px solid #000 !important; }
+body.sunlight-mode .cash-chips .cash-chip { background: #ffea00 !important; }
+@media (prefers-reduced-motion: reduce) { .cash-bill-btn:active { transform: none; } }
+.cash-change-out { font-size: 15px; font-weight: 900; color: var(--green); padding: 8px 10px; border-radius: 8px; background: #ecfdf5; border: 1px solid #a7f3d0; }
+.disclaimer-strip { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: rgba(18,64,42,0.06); border: 1px dashed rgba(18,64,42,0.28); font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+.tags-print-sheet { display: none; }
+@media print {
+  .topbar, .sidebar, .receipt-card, .mob-shell, .mob-nav, .modal-backdrop, .toast, button, .no-print { display: none !important; }
+  .desktop-shell { display: block !important; }
+  body { background: #fff !important; color: #000 !important; }
+  body.printing-tags .view-panel { display: none !important; }
+  body.printing-tags .tags-print-sheet { display: grid !important; gap: 8px; padding: 6px; }
+  body.printing-tags .tags-print-sheet.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  body.printing-tags .tags-print-sheet.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  body.printing-tags .tags-print-sheet.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .price-tag-cell { border: 2px dashed #111; border-radius: 8px; padding: 12px 10px; text-align: center; break-inside: avoid; page-break-inside: avoid; background: #fff; color: #000; }
+}
+
+/* === Varukorg (grupperad, kompakt) === */
+.vk-card{background:var(--paper);border:1.5px solid var(--border);border-radius:14px;padding:8px 10px 6px;margin:0 0 12px;box-shadow:0 2px 8px rgba(18,64,42,.06);animation:fadeIn 180ms var(--ease)}
+.vk-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
+.vk-title{font-size:14px;font-weight:900;color:var(--green)}
+.vk-clear{min-height:44px;min-width:44px;padding:0 12px;border-radius:10px;background:transparent;color:var(--green-mid);font-weight:800;font-size:13px;border:0;cursor:pointer;text-decoration:underline}
+.vk-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto 44px;align-items:center;gap:6px;padding:2px 0;border-top:1px dashed var(--border)}
+.vk-name{font-size:14px;font-weight:800;color:var(--green);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.vk-qty{display:inline-flex;align-items:center;gap:2px}
+.vk-btn{width:44px;height:44px;border-radius:11px;border:1.5px solid var(--border);background:#fff;color:var(--green);font-weight:900;font-size:18px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.vk-btn:disabled{opacity:.35;cursor:not-allowed}
+.vk-n{min-width:20px;text-align:center;font-weight:900;font-size:15px;color:var(--green)}
+.vk-sum{font-weight:900;font-size:14px;color:var(--green);white-space:nowrap;text-align:right;min-width:52px}
+.vk-x{width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);color:var(--green);font-weight:900;font-size:18px;cursor:pointer;padding:0}
+.vk-hint{font-size:12.5px;color:var(--muted);text-align:center;margin:-4px 0 10px}
+@media (max-width:360px){.vk-btn,.vk-x{width:44px}.vk-row{gap:3px}.vk-sum{min-width:44px;font-size:13px}.vk-name{font-size:13px}}
+body.sunlight-mode .vk-card{background:#fff;border:2px solid #000;box-shadow:none}
+body.sunlight-mode .vk-title,body.sunlight-mode .vk-name,body.sunlight-mode .vk-n,body.sunlight-mode .vk-sum,body.sunlight-mode .vk-clear{color:#000}
+body.sunlight-mode .vk-btn{background:#fff;border:2px solid #000;color:#000}
+body.sunlight-mode .vk-x{background:#000;color:#ffea00}
+body.sunlight-mode .vk-row{border-top:1.5px solid #000}
+body.sunlight-mode .vk-hint{color:#000}
+@media (prefers-reduced-motion: reduce){.vk-card{animation:none}}
+body.reduced-motion .vk-card{animation:none}
+
+/* Disable iOS Safari double-tap zoom & 300ms tap delay across all interactive elements */
+html, body, button, a, input, select, textarea, label, [role="button"], [tabindex] {
+  touch-action: manipulation;
+}
+@media (max-width: 768px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+}
+</style>
+</head>
+<body>
+<div id="storageBanner" class="storage-banner" role="alert">
+  <span>Kunde inte spara lokalt i webbläsaren.</span>
+  <button id="btnDownloadBackup" type="button">Spara filkopia (JSON)</button>
+</div>
+
+<div class="desktop-shell">
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="brand">Loppisbordet</div>
+      <div class="tagline">VINTAGEMARKNAD<br>PÅ SVENSKA LOPPISAR</div>
+    </div>
+    <div class="top-right">
+      <svg width="112" height="50" viewBox="0 0 120 54" fill="none" aria-hidden="true"><g transform="rotate(-5 60 27)"><ellipse cx="60" cy="27" rx="55" ry="22" stroke="#9F2B2B" stroke-width="2" fill="rgba(159,43,43,0.04)"/><ellipse cx="60" cy="27" rx="50" ry="18" stroke="#9F2B2B" stroke-width="0.9" stroke-dasharray="3 2"/><text x="60" y="21" text-anchor="middle" font-size="8.5" font-weight="900" letter-spacing="1.2" fill="#9F2B2B">LOPPISBORDET</text><text x="60" y="31" text-anchor="middle" font-size="7.5" font-weight="800" fill="#9F2B2B">★ EST. 2024 ★</text><text x="60" y="40" text-anchor="middle" font-size="7.5" font-weight="900" letter-spacing="1.4" fill="#9F2B2B">VINTAGE</text></g></svg>
+      <button id="btnSunlightDesk" class="sun-btn" type="button" aria-pressed="false">☀ Solljusläge</button>
+      <div class="loc-pill">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span id="locPillText">Stora Torget</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar" aria-label="Huvudmeny">
+      <button class="nav-item active" data-view="pos" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>Snabbkassa</button>
+      <button class="nav-item" data-view="articles" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/></svg>Artiklar</button>
+      <button class="nav-item" data-view="stock" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>Lager</button>
+      <button class="nav-item" data-view="sales" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Försäljning</button>
+      <button class="nav-item" id="navSettings" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83"/></svg>Inställningar</button><div style="margin-top:26px;padding:12px;opacity:0.82;display:flex;justify-content:center;" aria-hidden="true"><svg width="86" height="106" viewBox="0 0 90 110" fill="none" stroke="#12402A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 52 C18 22, 28 10, 45 10 C62 10, 72 22, 68 52"/><line x1="30" y1="14" x2="31" y2="52"/><line x1="38" y1="11" x2="38" y2="52"/><line x1="45" y1="10" x2="45" y2="52"/><line x1="52" y1="11" x2="52" y2="52"/><line x1="60" y1="14" x2="59" y2="52"/><ellipse cx="45" cy="56" rx="28" ry="8" fill="#E6F2EC"/><line x1="25" y1="62" x2="20" y2="100"/><line x1="65" y1="62" x2="70" y2="100"/><line x1="36" y1="64" x2="34" y2="96"/><line x1="54" y1="64" x2="56" y2="96"/><line x1="22" y1="84" x2="68" y2="84"/></svg></div>
+    </aside>
+
+    <main class="center-col">
+      <div id="deskFeedback" class="feedback-bar" role="status"></div>
+
+      <section id="view-pos" class="view-panel active">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <h1 class="page-title">Snabbkassa</h1>
+          <button id="btnAddItemOpen" class="btn-outline" style="width:auto;min-height:40px;padding:6px 14px;" type="button">+ Ny vara</button>
+        </div>
+        <div id="emptyItems" class="empty-state">
+          <h2 style="margin:0 0 8px;color:var(--green);">Inga varor upplagda</h2>
+          <p style="color:var(--muted);margin:0 0 14px;">Lägg till en vara eller ladda exempelbordet.</p>
+          <button id="btnEmptyDemo" class="btn-forest" style="width:auto;padding:0 20px;" type="button">Ladda exempelbord</button>
+        </div>
+        <div id="productsGrid" class="products-grid"></div>
+      </section>
+
+      <section id="view-articles" class="view-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <h2 class="page-title" style="margin:0;">Artiklar &amp; prislappar (A4)</h2>
+          <div class="no-print" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <select id="tagDensity" style="min-height:44px;padding:6px 10px;border-radius:10px;border:1.5px solid var(--border);background:#fff;font-weight:700;">
+              <option value="6">6 prislappar / A4</option>
+              <option value="12" selected>12 prislappar / A4</option>
+              <option value="24">24 prislappar / A4</option>
+            </select>
+            <button id="btnPrintTagsA4" class="btn-forest" style="width:auto;padding:0 16px;" type="button">🖨 Skriv ut prislappar (A4)</button>
+          </div>
+        </div>
+        <div id="tagsPrintSheet" class="tags-print-sheet" aria-hidden="true"></div>
+        <div id="articlesList"></div>
+      </section>
+
+      <section id="view-stock" class="view-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px;">
+          <h2 class="page-title" style="margin:0;">Massredigering av lager</h2>
+          <button id="btnBulkSave" class="btn-forest" style="width:auto;padding:0 20px;" type="button">Spara alla ändringar</button>
+        </div>
+        <div class="info-card">
+          <table class="stock-table">
+            <thead><tr><th>Vara</th><th>Pris</th><th>Lager</th></tr></thead>
+            <tbody id="bulkStockBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-sales" class="view-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <h2 class="page-title" style="margin:0;">Försäljning &amp; avstämning</h2>
+          <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="btnExportSalesCsv" class="btn-forest" style="width:auto;padding:0 16px;" type="button">📊 Exportera CSV</button>
+            <button id="btnPrintSalesA4" class="btn-outline" style="width:auto;padding:0 14px;" type="button" onclick="window.print()">🖨 Skriv ut A4</button>
+          </div>
+        </div>
+        <div class="disclaimer-strip" style="margin-top:0;margin-bottom:12px;"><strong>Viktig avgränsning:</strong> Loppisbordet är ett privat kalkyl- och avstämningsstöd för hemmaloppis — <em>ej certifierat kassaregister enligt Skatteverkets regler</em>.</div>
+        <div id="salesSummary"></div>
+        <div id="salesList"></div>
+      </section>
+    </main>
+
+    <aside class="receipt-card" aria-label="Kundkorg och kvitto">
+      <div class="receipt-head">
+        <h2 class="receipt-title">Kundkorg</h2>
+        <span id="cartBadge" class="cart-badge">0 st</span>
+      </div>
+
+      <div id="activeCartDesktop">
+        <div id="cartList" class="cart-list"></div>
+        <div class="total-row">
+          <span class="total-lbl">Totalt</span>
+          <span id="deskTotal" class="total-val">0 kr</span>
+        </div>
+        <div id="deskDiscountNote" class="discount-note"></div>
+
+        <div class="pay-toggle">
+          <button id="btnPaySwish" class="pay-opt active" type="button">Swish</button>
+          <button id="btnPayCash" class="pay-opt" type="button">Kontant</button>
+        </div>
+
+        <div id="swishBoxDesk" class="swish-box visible" aria-live="polite"></div>
+
+        <div id="cashBoxDesk" class="cash-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <strong style="font-size:13px;">Mottaget kontant (kr)</strong>
+            <input id="cashInputDesk" type="number" min="0" step="10" placeholder="0" style="width:92px;min-height:44px;padding:6px 10px;border-radius:8px;border:1.5px solid var(--border);font-weight:800;font-size:15px;">
+          </div>
+          <div class="cash-bills"><button class="cash-bill-btn" data-cash="20" type="button" aria-label="Lägg till 20 kr kontant">+20</button><button class="cash-bill-btn" data-cash="50" type="button" aria-label="Lägg till 50 kr kontant">+50</button><button class="cash-bill-btn" data-cash="100" type="button" aria-label="Lägg till 100 kr kontant">+100</button><button class="cash-bill-btn" data-cash="200" type="button" aria-label="Lägg till 200 kr kontant">+200</button><button class="cash-bill-btn" data-cash="500" type="button" aria-label="Lägg till 500 kr kontant">+500</button></div>
+<div class="cash-chips" id="cashChipsDesk" aria-live="polite"></div>
+<div class="cash-tools"><button class="cash-tool-btn" data-cashtool="undo" type="button">&#8630; Ångra</button><button class="cash-tool-btn" data-cashtool="reset" type="button">Nollställ</button></div>
+          <div id="cashChangeDesk" class="cash-change-out">Växel tillbaka: 0 kr</div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button id="btnChargeDesktop" class="btn-forest" type="button" disabled>Ta betalt &rarr;</button>
+          <button id="btnBundleDesktop" class="btn-yellow" type="button" disabled>Ändra paketpris</button>
+          <button id="btnClearCart" class="btn-outline" type="button">Töm korgen</button>
+          <div class="disclaimer-strip"><strong>Avgränsning:</strong> Privat loppisverktyg för enkel dagskassa — <em>ej certifierat kassaregister</em> enligt Skatteverkets regler.</div>
+        </div>
+      </div>
+
+      <div id="confirmedReceiptDesktop" class="confirmed-receipt" role="status">
+        <div class="rec-check"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <h3 style="font-family:var(--serif);font-size:22px;color:var(--green);margin:0;">Köp registrerat</h3>
+        <div style="font-size:14px;font-weight:700;color:var(--muted);margin-top:4px;" id="recDeskMethod">Kontant</div>
+        <div class="rec-sum" id="recDeskSum">180 kr</div>
+        <div style="font-size:12.5px;color:var(--muted);margin-bottom:14px;" id="recDeskDetail"></div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button id="btnNewSaleDesk" class="btn-forest" type="button">Nytt köp &rarr;</button>
+          <button id="btnCorrectDesk" class="btn-outline" type="button">Rätta köp</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- MOBILE SUNLIGHT POS SHELL -->
+<div class="mobile-shell" id="mobileShell">
+  <header class="m-topbar">
+    <div class="brand" style="font-size:24px;">Loppisbordet</div>
+    <div style="display:flex;align-items:center;gap:8px;"><button id="btnSunlightMob" class="sun-btn" type="button" aria-pressed="false">☀ Solljus</button><button id="mBtnMenu" class="m-menu-btn" type="button" aria-label="Inställningar">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button></div>
+  </header>
+  <div style="padding:0 16px;"><div id="mobFeedback" class="feedback-bar" role="status"></div></div>
+
+  <section id="mview-pos" class="m-view active">
+    <div id="activePosMobile">
+      <div class="m-pos-hero">
+        <svg width="130" height="24" viewBox="0 0 140 26" fill="none" aria-hidden="true"><path d="M10 15 C45 10, 95 16, 130 11" stroke="#12402A" stroke-width="1.3" stroke-linecap="round"/><path d="M34 13 C28 5, 38 2, 44 10 Z" fill="#12402A" fill-opacity="0.18" stroke="#12402A" stroke-width="1"/><path d="M62 13 C58 21, 70 23, 74 14 Z" fill="#12402A" fill-opacity="0.18" stroke="#12402A" stroke-width="1"/><path d="M92 13 C88 5, 100 3, 104 12 Z" fill="#12402A" fill-opacity="0.18" stroke="#12402A" stroke-width="1"/><circle cx="116" cy="12" r="2.2" fill="#12402A"/></svg>
+        <div class="m-kicker">SNABBKASSA</div>
+        <div id="mTotalSum" class="m-total">0 kr</div>
+      </div>
+
+      <div class="m-chip-row" id="mQuickItems"></div>
+      <div class="m-quick-label">Snabbpris · Lägg till i varukorg</div>
+      <div class="m-quick-grid">
+        <button class="btn-yellow m-quick-btn" data-kr="20" type="button">+20 kr</button>
+        <button class="btn-yellow m-quick-btn" data-kr="40" type="button">+40 kr</button>
+        <button class="btn-yellow m-quick-btn" data-kr="60" type="button">+60 kr</button>
+        <button class="btn-yellow m-quick-btn" data-kr="100" type="button">+100 kr</button>
+      </div>
+      <div id="mCart"></div>
+
+      <div class="pay-toggle" style="margin-bottom:10px;">
+        <button id="mPaySwish" class="pay-opt active" style="min-height:54px;font-size:15.5px;" type="button">Swish</button>
+        <button id="mPayCash" class="pay-opt" style="min-height:54px;font-size:15.5px;" type="button">Kontant</button>
+      </div>
+
+      <div id="mSwishInfo" class="swish-box visible" aria-live="polite"></div>
+
+      <div id="cashBoxMob" class="cash-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <strong style="font-size:13.5px;">Mottaget kontant (kr)</strong>
+          <input id="cashInputMob" type="number" min="0" step="10" placeholder="0" style="width:96px;min-height:44px;padding:6px 10px;border-radius:8px;border:1.5px solid var(--border);font-weight:800;font-size:16px;">
+        </div>
+        <div class="cash-bills"><button class="cash-bill-btn" data-cash="20" type="button" aria-label="Lägg till 20 kr kontant">+20</button><button class="cash-bill-btn" data-cash="50" type="button" aria-label="Lägg till 50 kr kontant">+50</button><button class="cash-bill-btn" data-cash="100" type="button" aria-label="Lägg till 100 kr kontant">+100</button><button class="cash-bill-btn" data-cash="200" type="button" aria-label="Lägg till 200 kr kontant">+200</button><button class="cash-bill-btn" data-cash="500" type="button" aria-label="Lägg till 500 kr kontant">+500</button></div>
+<div class="cash-chips" id="cashChipsMob" aria-live="polite"></div>
+<div class="cash-tools"><button class="cash-tool-btn" data-cashtool="undo" type="button">&#8630; Ångra</button><button class="cash-tool-btn" data-cashtool="reset" type="button">Nollställ</button></div>
+        <div id="cashChangeMob" class="cash-change-out">Växel tillbaka: 0 kr</div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:9px;">
+        <button id="mBtnBundle" class="btn-outline" style="min-height:48px;" type="button" disabled>Paketpris · 0 kr</button>
+        <button id="mBtnConfirm" class="btn-forest" style="min-height:54px;font-size:16.5px;" type="button" disabled>Bekräfta köp &rarr;</button>
+      </div>
+    </div>
+
+    <div id="confirmedReceiptMobile" class="confirmed-receipt" style="margin-top:14px;" role="status">
+      <div class="rec-check"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+      <h2 style="font-family:var(--serif);font-size:26px;color:var(--green);margin:0;">Köp registrerat</h2>
       <div style="font-size:15px;font-weight:800;color:var(--green);margin:12px 0;padding:8px 0;border-top:1.5px dashed var(--border);border-bottom:1.5px dashed var(--border);" id="recMobMethod">Kontant</div>
       <div class="rec-sum" id="recMobSum">180 kr</div>
       <div style="display:flex;flex-direction:column;gap:9px;margin-top:8px;">
