@@ -1,0 +1,1775 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#090c1e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Pluggveckan 7.0 — Levande studievecka</title>
+<style>
+:root {
+  --bg-deep: #070a18;
+  --bg-mid: #111535;
+  --bg-nebula: #271d56;
+  --glass: rgba(15, 19, 44, 0.72);
+  --glass-strong: rgba(17, 21, 50, 0.90);
+  --glass-soft: rgba(255, 255, 255, 0.05);
+  --border: rgba(167, 139, 250, 0.24);
+  --border-strong: rgba(167, 139, 250, 0.46);
+  --text: #f3f5ff;
+  --text-muted: #aeb7dc;
+  --text-dim: #7f89b4;
+  --lavender: #b794f6;
+  --lavender-bright: #d6bcfa;
+  --lavender-deep: #7c3aed;
+  --cyan: #67e8f9;
+  --mint: #6ee7b7;
+  --amber: #fbbf24;
+  --rose: #fb7185;
+  --radius-xl: 22px;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-pill: 999px;
+  --shadow-glow: 0 18px 50px rgba(4, 6, 20, 0.65), 0 0 0 1px rgba(167, 139, 250, 0.14);
+  --shadow-btn: 0 8px 24px rgba(139, 92, 246, 0.38);
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  min-height: 100%;
+  background: var(--bg-deep);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  line-height: 1.45;
+}
+.universe-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 55% at 72% 14%, rgba(103, 232, 249, 0.13), transparent 62%),
+    radial-gradient(ellipse 70% 55% at 32% 28%, rgba(167, 139, 250, 0.23), transparent 64%),
+    radial-gradient(ellipse 90% 45% at 50% 92%, rgba(139, 92, 246, 0.28), transparent 65%),
+    linear-gradient(180deg, #070a18 0%, #101534 42%, #231b51 74%, #151435 100%);
+  overflow: hidden;
+}
+.universe-svg { width: 100%; height: 100%; display: block; }
+.star { fill: #ffffff; animation: twinkle var(--dur, 4s) ease-in-out infinite; animation-delay: var(--del, 0s); }
+@keyframes twinkle {
+  0%, 100% { opacity: 0.28; transform: scale(1); }
+  50% { opacity: 0.96; transform: scale(1.25); }
+}
+@keyframes nebulaDrift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(14px, -10px) scale(1.04); }
+}
+.nebula-blob { animation: nebulaDrift 18s ease-in-out infinite; transform-origin: center; }
+@keyframes nodePulse {
+  0%, 100% { transform: scale(1); opacity: 0.58; }
+  50% { transform: scale(1.38); opacity: 0.15; }
+}
+.node-halo { animation: nodePulse 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes fadeSlideUp {
+  from { opacity: 0.92; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.view-enter { animation: fadeSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .star, .nebula-blob, .node-halo, .view-enter, .focus-spark, .toast, .modal-card {
+    animation: none !important; transition: none !important;
+  }
+  .flashcard-box { transition: none !important; }
+}
+body.reduced-motion .star,
+body.reduced-motion .nebula-blob,
+body.reduced-motion .node-halo,
+body.reduced-motion .view-enter,
+body.reduced-motion .focus-spark,
+body.reduced-motion .flashcard-box {
+  animation: none !important; transition: none !important;
+}
+
+.app-shell {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  min-height: 100vh;
+}
+.sidebar {
+  background: rgba(9, 12, 30, 0.84);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-right: 1px solid var(--border);
+  padding: 20px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 4px 10px 8px;
+  text-decoration: none;
+  color: var(--text);
+}
+.brand-name { font-size: 1.18rem; font-weight: 700; letter-spacing: -0.02em; }
+.brand-ver {
+  font-size: 0.68rem; font-weight: 600; color: var(--cyan);
+  background: rgba(103, 232, 249, 0.12);
+  border: 1px solid rgba(103, 232, 249, 0.3);
+  padding: 2px 7px; border-radius: var(--radius-pill); margin-left: auto;
+}
+.side-nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.nav-btn {
+  display: flex; align-items: center; gap: 11px; width: 100%; min-height: 44px;
+  padding: 10px 14px; border-radius: var(--radius-md); border: 1px solid transparent;
+  background: transparent; color: var(--text-muted); font: inherit; font-size: 0.93rem;
+  font-weight: 500; cursor: pointer; text-align: left;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease, border-color 0.18s ease;
+}
+.nav-btn svg { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.85; }
+.nav-btn:hover { background: rgba(167, 139, 250, 0.11); color: var(--text); }
+.nav-btn:active { transform: scale(0.98); }
+.nav-btn.active {
+  background: linear-gradient(90deg, rgba(139, 92, 246, 0.36), rgba(103, 232, 249, 0.12));
+  border-color: rgba(167, 139, 250, 0.42); color: #ffffff; font-weight: 600;
+  box-shadow: 0 6px 18px rgba(109, 40, 217, 0.24);
+}
+.nav-btn.active svg { opacity: 1; color: var(--cyan); }
+.nav-badge {
+  margin-left: auto; font-size: 0.74rem; padding: 2px 7px; border-radius: var(--radius-pill);
+  background: rgba(103, 232, 249, 0.16); color: var(--cyan); font-weight: 600;
+}
+.sidebar-foot { border-top: 1px solid var(--border); padding-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.offline-pill {
+  display: inline-flex; align-items: center; gap: 7px; font-size: 0.78rem; color: var(--mint);
+  padding: 6px 10px; border-radius: var(--radius-md);
+  background: rgba(110, 231, 183, 0.08); border: 1px solid rgba(110, 231, 183, 0.22);
+}
+.offline-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 8px var(--mint); }
+
+.main-area { display: flex; flex-direction: column; min-width: 0; padding: 18px 28px 36px; gap: 18px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.topbar-pills {
+  display: flex; align-items: center; gap: 6px; background: rgba(12, 16, 38, 0.7);
+  border: 1px solid var(--border); border-radius: var(--radius-pill); padding: 4px; backdrop-filter: blur(12px);
+}
+.top-pill {
+  border: 0; background: transparent; color: var(--text-muted); font: inherit; font-size: 0.86rem;
+  font-weight: 500; padding: 7px 14px; min-height: 36px; border-radius: var(--radius-pill); cursor: pointer;
+  display: inline-flex; align-items: center; gap: 7px; transition: all 0.18s ease;
+}
+.top-pill:hover { color: var(--text); background: rgba(255,255,255,0.06); }
+.top-pill.active {
+  background: rgba(167, 139, 250, 0.24); color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(167, 139, 250, 0.45);
+}
+.topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px;
+  padding: 9px 16px; border-radius: var(--radius-md); border: 1px solid var(--border);
+  background: rgba(22, 27, 62, 0.8); color: var(--text); font: inherit; font-size: 0.9rem;
+  font-weight: 600; cursor: pointer; user-select: none;
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.btn:hover { background: rgba(36, 42, 92, 0.92); border-color: var(--border-strong); transform: translateY(-1px); }
+.btn:active { transform: translateY(0) scale(0.97); }
+.btn:focus-visible, .nav-btn:focus-visible, .top-pill:focus-visible, .mob-nav-btn:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--cyan); outline-offset: 2px;
+}
+.btn-primary {
+  background: linear-gradient(135deg, #c4b5fd 0%, #a78bfa 55%, #8b5cf6 100%);
+  color: #130f2d; border: 1px solid rgba(255, 255, 255, 0.35); box-shadow: var(--shadow-btn);
+}
+.btn-primary:hover {
+  background: linear-gradient(135deg, #ddd6fe 0%, #c4b5fd 55%, #a78bfa 100%);
+  box-shadow: 0 12px 30px rgba(167, 139, 250, 0.48); color: #0e0a24;
+}
+.btn-mint {
+  background: linear-gradient(135deg, #a7f3d0 0%, #6ee7b7 100%);
+  color: #06281e; border: 1px solid rgba(255,255,255,0.4); box-shadow: 0 8px 22px rgba(110, 231, 183, 0.3);
+}
+.btn-mint:hover { background: linear-gradient(135deg, #d1fae5 0%, #6ee7b7 100%); }
+.btn-danger { background: rgba(251, 113, 133, 0.16); border-color: rgba(251, 113, 133, 0.45); color: #fecdd3; }
+.btn-danger:hover { background: rgba(251, 113, 133, 0.28); }
+.btn-ghost { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.12); }
+.btn-sm { min-height: 36px; padding: 6px 12px; font-size: 0.82rem; border-radius: 10px; }
+.btn:disabled { opacity: 0.42; cursor: not-allowed; transform: none !important; }
+
+.error-banner {
+  display: none; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 13px 16px; border-radius: var(--radius-lg);
+  background: linear-gradient(90deg, rgba(159, 18, 57, 0.88), rgba(136, 19, 55, 0.74));
+  border: 1px solid rgba(251, 113, 133, 0.55); box-shadow: 0 10px 28px rgba(159, 18, 57, 0.35);
+  color: #fff1f2; font-size: 0.9rem;
+}
+.error-banner.show { display: flex; }
+
+.glass-card {
+  background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border); border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-glow); padding: 20px 22px; min-width: 0;
+}
+.card-title { font-size: 0.86rem; font-weight: 600; color: var(--text-muted); display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+
+.hero-stage {
+  position: relative; border-radius: 26px; border: 1px solid rgba(167, 139, 250, 0.32);
+  overflow: hidden; padding: 24px 26px 20px;
+  background:
+    radial-gradient(ellipse 68% 60% at 78% 12%, rgba(103, 232, 249, 0.16), transparent 58%),
+    radial-gradient(ellipse 58% 62% at 24% 88%, rgba(167, 139, 250, 0.32), transparent 62%),
+    linear-gradient(180deg, rgba(11, 15, 40, 0.72) 0%, rgba(28, 22, 72, 0.68) 65%, rgba(18, 17, 48, 0.88) 100%);
+  box-shadow: var(--shadow-glow);
+}
+.hero-mountains { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.hero-content { position: relative; z-index: 1; }
+.hero-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.hero-eyebrow { font-size: 0.86rem; color: var(--text-muted); font-weight: 500; margin-bottom: 2px; }
+.hero-title { font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.12; color: #ffffff; }
+.week-progress-row { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.progress-track { width: 170px; height: 8px; border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.progress-fill { height: 100%; border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--lavender-bright), var(--cyan)); transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+.progress-label { font-size: 0.83rem; color: var(--text-muted); font-weight: 500; }
+
+.week-arc-wrap { margin-top: 8px; width: 100%; overflow: visible; }
+.week-arc-svg { width: 100%; height: 158px; display: block; overflow: visible; }
+.day-node { cursor: pointer; outline: none; }
+.day-node circle.node-core { transition: r 0.18s ease, fill 0.18s ease, stroke 0.18s ease; }
+.day-node:hover circle.node-core { filter: drop-shadow(0 0 10px rgba(103, 232, 249, 0.9)); }
+.day-node text { font-family: var(--font-sans); font-size: 13px; font-weight: 600; fill: #e2e8ff; user-select: none; }
+.day-node.selected text { fill: #ffffff; font-weight: 700; }
+
+.home-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 18px; }
+.next-session-body { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+.subject-glyph {
+  width: 62px; height: 62px; border-radius: 16px; display: grid; place-items: center;
+  font-size: 1.55rem; font-weight: 700; font-style: italic; font-family: Georgia, "Times New Roman", serif;
+  color: #e9d5ff; background: linear-gradient(145deg, rgba(124, 58, 237, 0.48), rgba(49, 46, 129, 0.85));
+  border: 1px solid rgba(196, 181, 253, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 8px 20px rgba(15, 10, 46, 0.5); flex-shrink: 0;
+}
+.next-subject { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.025em; color: #fff; line-height: 1.15; overflow-wrap: anywhere; }
+.next-topic { font-size: 0.96rem; color: var(--text-muted); margin-top: 3px; overflow-wrap: anywhere; }
+.next-cta-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.next-cta-row .btn-primary { flex: 1; min-height: 48px; font-size: 1rem; border-radius: 14px; }
+
+.agenda-list { display: flex; flex-direction: column; gap: 8px; }
+.agenda-item {
+  display: flex; align-items: center; gap: 12px; padding: 11px 13px; border-radius: 13px;
+  background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.07);
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+.agenda-item:hover { background: rgba(167, 139, 250, 0.1); border-color: rgba(167, 139, 250, 0.28); }
+.agenda-item.done { opacity: 0.78; }
+.agenda-check {
+  width: 24px; height: 24px; min-width: 24px; border-radius: 7px;
+  border: 1.5px solid rgba(167, 139, 250, 0.55); background: rgba(15, 19, 44, 0.7);
+  color: #09131d; display: grid; place-items: center; cursor: pointer; transition: all 0.16s ease;
+}
+.agenda-check.checked {
+  background: linear-gradient(135deg, #67e8f9, #38bdf8); border-color: #67e8f9;
+  box-shadow: 0 0 12px rgba(103, 232, 249, 0.45);
+}
+.agenda-text { flex: 1; min-width: 0; cursor: pointer; }
+.agenda-title { font-size: 0.94rem; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.agenda-item.done .agenda-title { text-decoration: line-through; color: var(--text-muted); }
+.agenda-sub { font-size: 0.78rem; color: var(--text-dim); }
+.agenda-min { font-size: 0.82rem; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+
+.overflow-box {
+  margin-top: 14px; padding: 13px 15px; border-radius: 14px;
+  background: rgba(251, 191, 36, 0.11); border: 1px solid rgba(251, 191, 36, 0.4); color: #fef3c7;
+}
+.overflow-box h4 { font-size: 0.86rem; font-weight: 700; color: var(--amber); margin-bottom: 6px; }
+
+.focus-stage { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 20px; align-items: start; }
+.focus-ring-card {
+  position: relative; overflow: hidden; display: flex; flex-direction: column;
+  align-items: center; text-align: center; padding: 28px 22px 26px;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(103, 232, 249, 0.15), transparent 58%),
+    linear-gradient(180deg, rgba(14, 18, 46, 0.88) 0%, rgba(28, 22, 68, 0.92) 100%);
+}
+.focus-ring-wrap { position: relative; width: 248px; height: 248px; margin: 14px 0 18px; display: grid; place-items: center; }
+.focus-ring-svg { width: 100%; height: 100%; overflow: visible; }
+.focus-time-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.focus-clock {
+  font-size: 3.15rem; font-weight: 700; font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em; color: #ffffff; text-shadow: 0 0 24px rgba(167, 139, 250, 0.55);
+}
+.focus-controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; width: 100%; max-width: 340px; }
+.focus-controls .btn { flex: 1; min-height: 48px; border-radius: 14px; }
+
+.pass-done-card { display: flex; flex-direction: column; gap: 14px; }
+.pass-done-pill {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 13px 16px; border-radius: 999px;
+  background: linear-gradient(135deg, #a7f3d0 0%, #6ee7b7 100%);
+  color: #06281e; font-weight: 700; font-size: 1rem;
+  box-shadow: 0 10px 26px rgba(110, 231, 183, 0.35);
+}
+.next-rep-row {
+  display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(167, 139, 250, 0.25);
+}
+
+.flashcard-stage { perspective: 1100px; width: 100%; max-width: 440px; margin: 0 auto; }
+.flashcard-box {
+  position: relative; width: 100%; min-height: 290px; cursor: pointer;
+  transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); border-radius: 22px;
+}
+.flashcard-box.flipped { transform: rotateY(180deg); }
+.flashcard-face {
+  position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  border-radius: 22px; padding: 24px 22px 64px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; overflow: hidden;
+  background: linear-gradient(180deg, #f3efff 0%, #e4dcff 64%, #c9b9f9 100%);
+  color: #17153b; border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow: 0 20px 44px rgba(5, 7, 25, 0.55), inset 0 1px 0 rgba(255,255,255,0.9);
+}
+.flashcard-face.back { transform: rotateY(180deg); background: linear-gradient(180deg, #eefcff 0%, #ddd6fe 65%, #c4b5fd 100%); }
+.flashcard-mountain { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 68px; pointer-events: none; }
+.flashcard-q { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; color: #17153b; position: relative; z-index: 1; }
+.flashcard-a { font-size: 2.1rem; font-weight: 800; font-family: Georgia, "Times New Roman", serif; font-style: italic; color: #2e1065; margin-top: 8px; position: relative; z-index: 1; }
+.flashcard-hint { font-size: 0.82rem; color: #4c3f7a; margin-top: 12px; position: relative; z-index: 1; }
+.flashcard-ratings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+.flashcard-ratings .btn { min-height: 48px; border-radius: 14px; }
+
+.kmap-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(270px, 0.75fr); gap: 18px; align-items: start; }
+.kmap-canvas-card {
+  padding: 16px; position: relative; overflow: hidden;
+  background: radial-gradient(circle at 50% 48%, rgba(124, 58, 237, 0.2), transparent 62%), rgba(11, 15, 38, 0.84);
+}
+.kmap-svg { width: 100%; height: 430px; display: block; }
+.kmap-node { cursor: pointer; }
+.kmap-node:hover .kmap-ring-bg { stroke-width: 4; filter: drop-shadow(0 0 10px rgba(103, 232, 249, 0.7)); }
+
+.plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); gap: 12px; }
+.plan-day-col {
+  background: rgba(15, 19, 46, 0.76); border: 1px solid var(--border); border-radius: 16px;
+  padding: 13px; display: flex; flex-direction: column; gap: 8px; min-height: 150px;
+}
+.plan-day-col.blocked { border-color: rgba(251, 191, 36, 0.55); background: rgba(69, 42, 16, 0.32); }
+.plan-day-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.9rem; }
+.plan-chip { padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.055); border-left: 3px solid var(--lavender); font-size: 0.82rem; }
+.plan-chip.done { opacity: 0.65; border-left-color: var(--cyan); }
+
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+.input, select.input {
+  width: 100%; min-height: 44px; padding: 9px 13px; border-radius: 11px;
+  border: 1px solid var(--border); background: rgba(9, 12, 30, 0.82); color: var(--text); font: inherit; font-size: 0.92rem;
+}
+.field-error { color: var(--rose); font-size: 0.8rem; font-weight: 500; min-height: 18px; margin-top: 6px; }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 14px; }
+.kpi-card { background: var(--glass); border: 1px solid var(--border); border-radius: 18px; padding: 16px 18px; }
+.kpi-val { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.03em; color: #fff; margin-top: 4px; }
+.kpi-sub { font-size: 0.78rem; color: var(--text-muted); }
+
+.settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+.toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.toggle-row:last-child { border-bottom: 0; }
+.switch {
+  width: 48px; height: 28px; border-radius: 999px; background: rgba(255,255,255,0.16);
+  border: 1px solid var(--border); position: relative; cursor: pointer; flex-shrink: 0; transition: background 0.2s ease;
+}
+.switch::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px;
+  border-radius: 50%; background: #fff; transition: transform 0.2s ease;
+}
+.switch[aria-checked="true"] { background: linear-gradient(135deg, var(--cyan), var(--lavender)); }
+.switch[aria-checked="true"]::after { transform: translateX(20px); }
+
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 60; background: rgba(5, 7, 20, 0.76);
+  backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 16px;
+}
+.modal-backdrop.open { display: flex; }
+.modal-card {
+  width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto;
+  background: var(--glass-strong); border: 1px solid var(--border-strong);
+  border-radius: 22px; padding: 22px 24px; box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72);
+  animation: fadeSlideUp 0.2s ease;
+}
+.preview-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
+.preview-box { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 14px; padding: 12px; font-size: 0.84rem; }
+
+.toast {
+  position: fixed; bottom: 24px; right: 24px; z-index: 80; display: none;
+  align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px;
+  background: rgba(18, 23, 56, 0.96); border: 1px solid rgba(103, 232, 249, 0.45);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6); color: #fff; font-size: 0.88rem; font-weight: 500;
+  max-width: calc(100vw - 32px);
+}
+.toast.show { display: flex; animation: fadeSlideUp 0.2s ease; }
+
+.empty-state { text-align: center; padding: 36px 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+
+.mobile-header {
+  display: none; align-items: center; justify-content: space-between; padding: 12px 16px;
+  background: rgba(9, 12, 30, 0.88); backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 40;
+}
+.mobile-bottom-nav {
+  display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+  background: rgba(9, 12, 30, 0.95); backdrop-filter: blur(18px); border-top: 1px solid var(--border);
+  padding: 6px 8px calc(6px + var(--safe-bottom)); grid-template-columns: repeat(5, 1fr); gap: 4px;
+}
+.mob-nav-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  min-height: 50px; border: 0; border-radius: 12px; background: transparent;
+  color: var(--text-muted); font: inherit; font-size: 0.7rem; font-weight: 600; cursor: pointer;
+}
+.mob-nav-btn svg { width: 20px; height: 20px; }
+.mob-nav-btn.active { background: rgba(167, 139, 250, 0.22); color: #fff; }
+
+@media (max-width: 980px) {
+  .app-shell { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .mobile-header { display: flex; }
+  .mobile-bottom-nav { display: grid; }
+  .main-area { padding: 14px 14px 86px; gap: 14px; }
+  .topbar { display: none; }
+  .home-grid, .focus-stage, .kmap-layout, .preview-cols { grid-template-columns: 1fr; }
+  .hero-stage { padding: 18px 16px 14px; }
+  .hero-title { font-size: 1.55rem; }
+  .toast { bottom: 76px; right: 12px; left: 12px; justify-content: space-between; }
+}
+@media print {
+  .universe-bg, .sidebar, .topbar, .mobile-header, .mobile-bottom-nav, .toast, .modal-backdrop { display: none !important; }
+  body { background: #fff; color: #111; }
+  .glass-card, .hero-stage { background: #fff; color: #111; border: 1px solid #ccc; box-shadow: none; }
+}
+
+/* === 7.0+ AUDIT UPGRADE: Light Theme, Exam Countdown, Mobile 44px Touch & A4 Print === */
+body.light-theme {
+  --bg-deep: #f4f6fb;
+  --bg-mid: #e9eef8;
+  --surface: rgba(255, 255, 255, 0.94);
+  --surface-strong: #ffffff;
+  --border: rgba(20, 28, 58, 0.12);
+  --text: #14192d;
+  --text-muted: #4b5578;
+  --accent: #5b47d6;
+  background: #f4f6fb;
+  color: #14192d;
+}
+body.light-theme .universe-bg { opacity: 0.08; }
+body.light-theme .sidebar, body.light-theme .topbar, body.light-theme .mobile-header, body.light-theme .mobile-bottom-nav {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(20, 28, 58, 0.12);
+}
+body.light-theme .glass-card { background: #ffffff; border-color: rgba(20, 28, 58, 0.12); box-shadow: 0 8px 24px rgba(20, 28, 58, 0.06); }
+body.light-theme .btn { background: #eef1f8; color: #14192d; border-color: rgba(20, 28, 58, 0.16); }
+body.light-theme .btn-primary { background: linear-gradient(135deg, #5b47d6, #7c5dfa); color: #ffffff; border-color: transparent; }
+body.light-theme .nav-btn, body.light-theme .mob-nav-btn { color: #3a4468; }
+body.light-theme .nav-btn.active, body.light-theme .mob-nav-btn.active { color: #5b47d6; background: rgba(91, 71, 214, 0.1); }
+body.light-theme .agenda-item, body.light-theme .input, body.light-theme select { background: #f8f9fc; color: #14192d; border-color: rgba(20, 28, 58, 0.14); }
+.exam-countdown-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 10px; }
+.exam-pill { padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border); background: rgba(255,255,255,0.03); display: flex; flex-direction: column; gap: 6px; }
+body.light-theme .exam-pill { background: #f8f9fc; }
+@media (max-width: 900px) {
+  .btn, .btn-sm, .mobile-header button { min-height: 44px !important; min-width: 44px !important; }
+}
+@media print {
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  body { background: #fff !important; color: #111 !important; }
+  .glass-card, .hero-stage, .agenda-item, .exam-pill { background: #fff !important; color: #111 !important; border: 1px solid #bbb !important; box-shadow: none !important; break-inside: avoid; }
+  .next-topic, .hero-eyebrow, .agenda-sub { color: #444 !important; }
+}
+</style>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+</head>
+<body>
+
+<div class="universe-bg" aria-hidden="true">
+  <svg class="universe-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <radialGradient id="neb1" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.32"/>
+        <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="neb2" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#67e8f9" stop-opacity="0.22"/>
+        <stop offset="100%" stop-color="#67e8f9" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <ellipse class="nebula-blob" cx="420" cy="240" rx="340" ry="180" fill="url(#neb1)"/>
+    <ellipse class="nebula-blob" cx="1060" cy="180" rx="310" ry="160" fill="url(#neb2)"/>
+    <g id="starField"></g>
+  </svg>
+</div>
+
+<header class="mobile-header">
+  <div style="display:flex;align-items:center;gap:9px">
+    <svg width="26" height="26" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <circle cx="18" cy="18" r="9" fill="url(#mobLogoG)"/>
+      <ellipse cx="18" cy="18" rx="15" ry="5.5" transform="rotate(-22 18 18)" stroke="#67e8f9" stroke-width="2"/>
+      <defs><linearGradient id="mobLogoG" x1="9" y1="9" x2="27" y2="27"><stop stop-color="#c4b5fd"/><stop offset="1" stop-color="#67e8f9"/></linearGradient></defs>
+    </svg>
+    <strong style="font-size:1.05rem;letter-spacing:-0.02em">Pluggveckan</strong>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <button class="btn btn-sm btn-ghost" id="mobUndoBtn" title="Ångra" disabled>↶ Ångra</button>
+    <button class="btn btn-sm btn-ghost" id="mobMoreBtn" aria-label="Meny och inställningar">⋯</button>
+  </div>
+</header>
+
+<div class="app-shell">
+  <aside class="sidebar" aria-label="Huvudmeny">
+    <a class="brand" href="#hem" onclick="event.preventDefault();switchView(&quot;home&quot;)">
+      <svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <circle cx="18" cy="18" r="9.5" fill="url(#sideLogoG)"/>
+        <ellipse cx="18" cy="18" rx="15.5" ry="5.5" transform="rotate(-22 18 18)" stroke="#67e8f9" stroke-width="2.1"/>
+        <defs><linearGradient id="sideLogoG" x1="8" y1="8" x2="28" y2="28"><stop stop-color="#d8b4fe"/><stop offset="1" stop-color="#67e8f9"/></linearGradient></defs>
+      </svg>
+      <span class="brand-name">Pluggveckan</span>
+      <span class="brand-ver">7.0</span>
+    </a>
+
+    <nav class="side-nav" id="sideNav">
+      <button class="nav-btn active" data-view="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+        <span>Hem</span>
+      </button>
+      <button class="nav-btn" data-view="focus">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span>Fokuspass</span>
+        <span class="nav-badge" id="navTimerBadge">25:00</span>
+      </button>
+      <button class="nav-btn" data-view="flashcards">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10h10M7 14h6"/></svg>
+        <span>Flashcards</span>
+        <span class="nav-badge" id="navCardsBadge">6</span>
+      </button>
+      <button class="nav-btn" data-view="kmap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="18" r="2"/><path d="M9.6 10.2L6.6 7.4M14.4 10.2l3-2.8M10 14.3l-2.6 3.2M14.2 14.2l2.4 2.4"/></svg>
+        <span>Kunskapskarta</span>
+      </button>
+      <button class="nav-btn" data-view="subjects">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg>
+        <span>Mina ämnen</span>
+      </button>
+      <button class="nav-btn" data-view="tasks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.2l2.3 2.3 4.8-5"/></svg>
+        <span>Uppgifter</span>
+      </button>
+      <button class="nav-btn" data-view="planning">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+        <span>Planering</span>
+      </button>
+      <button class="nav-btn" data-view="stats">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19V11M12 19V5M19 19v-7"/></svg>
+        <span>Statistik</span>
+      </button>
+      <button class="nav-btn" data-view="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        <span>Inställningar</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="offline-pill"><span class="offline-dot"></span>Helt offline · Lokal lagring</div>
+    </div>
+  </aside>
+
+  <main class="main-area">
+    <div class="topbar">
+      <div class="topbar-pills" role="tablist" aria-label="Snabbvyer">
+        <button class="top-pill active" data-view="home">Hem</button>
+        <button class="top-pill" data-view="planning">Vecka</button>
+        <button class="top-pill" data-view="kmap">Kunskapskarta</button>
+        <button class="top-pill" data-view="stats">Framsteg</button>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-sm" id="btnBlockWedTop">Blockera onsdag</button>
+        <button class="btn btn-sm" id="undoBtn" disabled>↶ Ångra</button>
+        <button class="btn btn-sm btn-ghost" id="btnQuickExportIcs" title="Exportera kalender (.ics)">📅 .ics</button>
+        <button class="btn btn-sm btn-primary" id="btnQuickFocus">▶ Fokuspass</button>
+      </div>
+    </div>
+
+    <div class="error-banner" id="storageErrorBanner" role="alert">
+      <div>
+        <strong>Kunde inte spara lokalt i webbläsaren.</strong>
+        <span id="storageErrorMsg">Kontrollera lagringsutrymme eller exportera en JSON-säkerhetskopia.</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-shrink:0">
+        <button class="btn btn-sm" id="btnExportFromError">Exportera JSON</button>
+        <button class="btn btn-sm btn-ghost" id="btnDismissError">Stäng</button>
+      </div>
+    </div>
+
+    <div id="viewRoot" class="view-enter"></div>
+  </main>
+</div>
+
+<nav class="mobile-bottom-nav" aria-label="Mobilmeny">
+  <button class="mob-nav-btn active" data-view="focus">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    <span>Fokus</span>
+  </button>
+  <button class="mob-nav-btn" data-view="home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+    <span>Vecka</span>
+  </button>
+  <button class="mob-nav-btn" data-view="tasks">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.2l2.3 2.3 4.8-5"/></svg>
+    <span>Uppgifter</span>
+  </button>
+  <button class="mob-nav-btn" data-view="kmap">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+    <span>Karta</span>
+  </button>
+  <button class="mob-nav-btn" data-view="flashcards">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10h10M7 14h6"/></svg>
+    <span>Kort</span>
+  </button>
+</nav>
+
+<div class="modal-backdrop" id="blockWedModal" role="dialog" aria-modal="true" aria-labelledby="blockWedTitle">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="blockWedTitle" style="font-size:1.2rem">Blockera onsdag — Före &amp; Efter</h3>
+      <button class="btn btn-sm btn-ghost" id="closeBlockWed">✕</button>
+    </div>
+    <p style="font-size:0.88rem;color:var(--text-muted);margin-top:6px">
+      Avklarade pass ligger kvar på onsdag. Öppna pass flyttas framåt i veckan; pass som inte hinner före sitt provdatum flaggas under <strong>Ryms inte före provet</strong>.
+    </p>
+    <div class="preview-cols" id="blockWedPreview"></div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px">
+      <button class="btn btn-ghost" id="cancelBlockWed">Avbryt</button>
+      <button class="btn btn-primary" id="confirmBlockWed">Bekräfta omplanering</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="moreSheetModal" role="dialog" aria-modal="true" aria-label="Fler vyer och verktyg">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <h3 style="font-size:1.12rem">Fler funktioner</h3>
+      <button class="btn btn-sm btn-ghost" id="closeMoreSheet">✕</button>
+    </div>
+    <div style="display:grid;gap:9px">
+      <button class="btn" onclick="closeMoreSheet();switchView('planning')">📅 Planering &amp; veckoöversikt</button>
+      <button class="btn" onclick="closeMoreSheet();openBlockWedModal()">🚧 Blockera onsdag (omplanera)</button>
+      <button class="btn" onclick="closeMoreSheet();switchView('subjects')">📚 Mina ämnen</button>
+      <button class="btn" onclick="closeMoreSheet();switchView('stats')">📊 Statistik &amp; framsteg</button>
+      <button class="btn" onclick="closeMoreSheet();switchView('settings')">⚙️ Inställningar, import &amp; export</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span id="toastText"></span>
+  <button class="btn btn-sm btn-ghost" id="toastUndoBtn" style="display:none">↶ Ångra</button>
+</div>
+
+<input type="file" id="importFileInput" accept=".json,application/json" style="display:none">
+
+<script>
+(function() {
+  var STORAGE_KEY = "pluggveckan_7_0_state";
+  var DAYS = ["Mån", "Tis", "Ons", "Tor", "Fre", "Lör", "Sön"];
+  var DAY_FULL = ["Måndag", "Tisdag", "Onsdag", "Torsdag", "Fredag", "Lördag", "Söndag"];
+
+  function createDefaultState() {
+    return {
+      schemaVersion: 7,
+      weekNumber: 4,
+      selectedDay: 4,
+      blockedDays: [],
+      overflowSessions: [],
+      subjects: [
+        { id: "math", name: "Matematik", glyph: "fx", color: "#a78bfa", examDay: 5, mastery: 78, topics: ["Derivata", "Integraler"] },
+        { id: "phys", name: "Fysik", glyph: "Φ", color: "#67e8f9", examDay: 6, mastery: 66, topics: ["Rörelse & Kraft", "Ellära"] },
+        { id: "swe", name: "Svenska", glyph: "Aa", color: "#6ee7b7", examDay: 3, mastery: 82, topics: ["Retorisk analys", "Källkritik"] }
+      ],
+      sessions: [
+        { id: "s1", day: 0, subjectId: "math", title: "Matematik – gränsvärden", topic: "Derivata", minutes: 25, done: true },
+        { id: "s2", day: 1, subjectId: "phys", title: "Fysik – krafter & jämvikt", topic: "Rörelse & Kraft", minutes: 25, done: true },
+        { id: "s3", day: 2, subjectId: "math", title: "Matematik – deriveringsregler", topic: "Derivata", minutes: 25, done: true },
+        { id: "s4", day: 2, subjectId: "swe", title: "Svenska – Retorisk analys", topic: "Retorisk analys", minutes: 20, done: false, examDay: 2 },
+        { id: "s5", day: 2, subjectId: "phys", title: "Fysik – mekanikövning", topic: "Rörelse & Kraft", minutes: 25, done: false, examDay: 6 },
+        { id: "s6", day: 3, subjectId: "math", title: "Matematik – extrempunkter", topic: "Derivata", minutes: 25, done: true },
+        { id: "s7", day: 4, subjectId: "phys", title: "Fysik – rörelse", topic: "Rörelse & Kraft", minutes: 20, done: true },
+        { id: "s8", day: 4, subjectId: "math", title: "Matematik – derivata", topic: "Derivata", minutes: 25, done: false },
+        { id: "s9", day: 4, subjectId: "swe", title: "Svenska – analys", topic: "Källkritik", minutes: 20, done: false },
+        { id: "s10", day: 5, subjectId: "math", title: "Matematik – repetition inför prov", topic: "Integraler", minutes: 30, done: false },
+        { id: "s11", day: 6, subjectId: "phys", title: "Fysik – sammanfattning", topic: "Ellära", minutes: 25, done: false }
+      ],
+      flashcards: [
+        { id: "fc1", subjectId: "math", topic: "Derivata", q: "Derivatan av x²?", a: "2x", note: "Potensregeln: d/dx (xⁿ) = n·xⁿ⁻¹", intervalDays: 1, ease: 2.5, reps: 1, nextDay: 4 },
+        { id: "fc2", subjectId: "math", topic: "Derivata", q: "Derivatan av sin(x)?", a: "cos(x)", note: "Trigonometrisk standardderivata", intervalDays: 2, ease: 2.5, reps: 2, nextDay: 5 },
+        { id: "fc3", subjectId: "math", topic: "Integraler", q: "Primitiv funktion till 3x²?", a: "x³ + C", note: "Glöm aldrig integrationskonstanten C", intervalDays: 3, ease: 2.5, reps: 2, nextDay: 6 },
+        { id: "fc4", subjectId: "phys", topic: "Rörelse & Kraft", q: "Newtons andra lag?", a: "F = m · a", note: "Resultanten av krafter = massa × acceleration", intervalDays: 1, ease: 2.5, reps: 1, nextDay: 4 },
+        { id: "fc5", subjectId: "phys", topic: "Ellära", q: "Ohms lag för spänning?", a: "U = R · I", note: "Spänning (V) = Resistans (Ω) × Ström (A)", intervalDays: 2, ease: 2.5, reps: 1, nextDay: 5 },
+        { id: "fc6", subjectId: "swe", topic: "Retorisk analys", q: "Vad innebär ethos i retorik?", a: "Trovärdighet", note: "Talarens karaktär, kompetens och förtroende", intervalDays: 3, ease: 2.5, reps: 2, nextDay: 6 }
+      ],
+      timer: {
+        sessionId: "s8",
+        totalSec: 1500,
+        remainingSec: 1500,
+        running: false,
+        lastTickAt: null
+      },
+      lastCompletion: null,
+      settings: { defaultMinutes: 25, haptics: true, reducedMotion: false },
+      selectedKmapNode: "math",
+      activeCardIndex: 0
+    };
+  }
+
+  var state = loadState();
+  var undoStack = [];
+  var currentView = window.innerWidth <= 980 ? "focus" : "home";
+  var timerInterval = null;
+  var cardFlipped = false;
+  var toastTimer = null;
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return createDefaultState();
+      return migrateState(JSON.parse(raw));
+    } catch (e) {
+      showStorageError("Kunde inte läsa sparad data (" + (e.message || "lagringsfel") + "). Visar standardplan.");
+      return createDefaultState();
+    }
+  }
+
+  function migrateState(data) {
+    if (!data || typeof data !== "object") return createDefaultState();
+    var base = createDefaultState();
+    if (data.schemaVersion >= 6 && Array.isArray(data.sessions)) {
+      var merged = Object.assign({}, base, data, {
+        schemaVersion: 7,
+        settings: Object.assign({}, base.settings, data.settings || {}),
+        timer: Object.assign({}, base.timer, data.timer || {}),
+        subjects: Array.isArray(data.subjects) && data.subjects.length ? data.subjects : base.subjects,
+        flashcards: Array.isArray(data.flashcards) && data.flashcards.length ? data.flashcards : base.flashcards
+      });
+      if (merged.timer.running && merged.timer.lastTickAt) {
+        var elapsed = Math.max(0, Math.floor((Date.now() - merged.timer.lastTickAt) / 1000));
+        merged.timer.remainingSec = Math.max(0, merged.timer.remainingSec - elapsed);
+        merged.timer.lastTickAt = Date.now();
+        if (merged.timer.remainingSec === 0) merged.timer.running = false;
+      }
+      return merged;
+    }
+    if (Array.isArray(data.rows)) {
+      var palette = ["#a78bfa", "#67e8f9", "#6ee7b7", "#fbbf24"];
+      var subjects = data.rows.map(function(r, idx) {
+        return {
+          id: r.id || "sub-" + idx,
+          name: String(r.name || "Ämne " + (idx + 1)),
+          glyph: String(r.name || "Ä").slice(0, 2),
+          color: r.color || palette[idx % 4],
+          examDay: Math.min(6, idx + 3),
+          mastery: Math.min(100, Math.round(((r.done || 0) / Math.max(1, r.goal || 1)) * 100)),
+          topics: Array.isArray(r.topics) && r.topics.length ? r.topics : ["Huvudmoment"]
+        };
+      });
+      var sessions = [];
+      var sIdx = 1;
+      subjects.forEach(function(sub, idx) {
+        sub.topics.forEach(function(t, tIdx) {
+          sessions.push({
+            id: "imp-" + (sIdx++),
+            day: (idx * 2 + tIdx) % 7,
+            subjectId: sub.id,
+            title: sub.name + " – " + t,
+            topic: t,
+            minutes: Number(data.minutes) || 25,
+            done: tIdx === 0
+          });
+        });
+      });
+      return Object.assign({}, base, {
+        subjects: subjects,
+        sessions: sessions,
+        timer: {
+          sessionId: sessions[0] ? sessions[0].id : null,
+          totalSec: (Number(data.minutes) || 25) * 60,
+          remainingSec: (Number(data.minutes) || 25) * 60,
+          running: false,
+          lastTickAt: null
+        }
+      });
+    }
+    if (Array.isArray(data.courses) || Array.isArray(data.tasks)) {
+      var courses = Array.isArray(data.courses) ? data.courses : [];
+      var subs = courses.length ? courses.map(function(c, i) {
+        return {
+          id: c.id || "c-" + i,
+          name: c.name || "Kurs " + (i + 1),
+          glyph: String(c.name || "K").slice(0, 2),
+          color: c.color || "#a78bfa",
+          examDay: 5,
+          mastery: 50,
+          topics: [c.topic || "Grundkurs"]
+        };
+      }) : base.subjects;
+      var tasks = Array.isArray(data.tasks) ? data.tasks : [];
+      var sessList = tasks.map(function(t, i) {
+        return {
+          id: t.id || "t-" + i,
+          day: typeof t.day === "number" ? t.day % 7 : i % 7,
+          subjectId: t.courseId || subs[0].id,
+          title: t.title || "Studiepass " + (i + 1),
+          topic: t.topic || "Allmänt",
+          minutes: Number(t.minutes) || 25,
+          done: Boolean(t.done)
+        };
+      });
+      return Object.assign({}, base, { subjects: subs, sessions: sessList.length ? sessList : base.sessions });
+    }
+    return base;
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      hideStorageError();
+      return true;
+    } catch (e) {
+      showStorageError("Lagringsfel: " + (e.message || "localStorage otillgängligt") + ". Dina ändringar finns i minnet — exportera JSON.");
+      return false;
+    }
+  }
+
+  function showStorageError(msg) {
+    var el = document.getElementById("storageErrorBanner");
+    document.getElementById("storageErrorMsg").textContent = msg;
+    el.classList.add("show");
+  }
+  function hideStorageError() {
+    document.getElementById("storageErrorBanner").classList.remove("show");
+  }
+
+  function haptic(pattern) {
+    try {
+      if (state.settings.haptics && typeof navigator.vibrate === "function") {
+        navigator.vibrate(pattern || 12);
+      }
+    } catch (_) {}
+  }
+
+  function pushUndo(label) {
+    undoStack.push({ label: label, snapshot: JSON.stringify(state) });
+    if (undoStack.length > 25) undoStack.shift();
+    syncUndoButtons();
+  }
+
+  function performUndo() {
+    if (!undoStack.length) return;
+    var prev = undoStack.pop();
+    state = JSON.parse(prev.snapshot);
+    saveState();
+    syncUndoButtons();
+    haptic([10, 20, 10]);
+    showToast("Ångrade: " + prev.label, false);
+    render();
+  }
+
+  function syncUndoButtons() {
+    var disabled = undoStack.length === 0;
+    var u1 = document.getElementById("undoBtn");
+    var u2 = document.getElementById("mobUndoBtn");
+    if (u1) u1.disabled = disabled;
+    if (u2) u2.disabled = disabled;
+  }
+
+  function showToast(msg, withUndo) {
+    var el = document.getElementById("toast");
+    document.getElementById("toastText").textContent = msg;
+    var ub = document.getElementById("toastUndoBtn");
+    ub.style.display = (withUndo !== false) && undoStack.length ? "inline-flex" : "none";
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() { el.classList.remove("show"); }, 4200);
+  }
+
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function getSubject(id) {
+    for (var i = 0; i < state.subjects.length; i++) {
+      if (state.subjects[i].id === id) return state.subjects[i];
+    }
+    return state.subjects[0] || { id: "gen", name: "Studier", glyph: "★", color: "#a78bfa", mastery: 50, topics: [] };
+  }
+
+  function fmtTime(sec) {
+    var s = Math.max(0, Math.floor(sec));
+    var m = Math.floor(s / 60);
+    var r = s % 60;
+    return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+  }
+
+  function computeCompletedDays() {
+    var count = 0;
+    for (var d = 0; d < 7; d++) {
+      var ds = state.sessions.filter(function(s) { return s.day === d; });
+      if (ds.length > 0 && ds.some(function(s) { return s.done; })) count++;
+    }
+    return count;
+  }
+
+  function getNextOpenSession(preferredDay) {
+    var d = typeof preferredDay === "number" ? preferredDay : state.selectedDay;
+    var todayOpen = state.sessions.find(function(s) { return s.day === d && !s.done; });
+    if (todayOpen) return todayOpen;
+    return state.sessions.find(function(s) { return !s.done; }) || state.sessions[0] || null;
+  }
+
+  function initStarField() {
+    var g = document.getElementById("starField");
+    if (!g) return;
+    var out = [];
+    for (var i = 0; i < 95; i++) {
+      var x = ((i * 173) % 1420) + 10;
+      var y = ((i * 97) % 580) + 10;
+      var r = (i % 5 === 0) ? 1.8 : (i % 3 === 0 ? 1.2 : 0.8);
+      var dur = (3 + (i % 5) * 0.9).toFixed(1) + "s";
+      var del = ((i % 7) * 0.5).toFixed(1) + "s";
+      out.push('<circle class="star" cx="' + x + '" cy="' + y + '" r="' + r + '" style="--dur:' + dur + ';--del:' + del + '" opacity="0.7"/>');
+    }
+    g.innerHTML = out.join("");
+  }
+
+  function startTimerLoop() {
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = setInterval(function() {
+      if (!state.timer.running) return;
+      var now = Date.now();
+      var delta = Math.max(1, Math.floor((now - (state.timer.lastTickAt || now)) / 1000));
+      state.timer.remainingSec = Math.max(0, state.timer.remainingSec - delta);
+      state.timer.lastTickAt = now;
+      saveState();
+      updateTimerDOM();
+      if (state.timer.remainingSec === 0) completeFocusSession();
+    }, 1000);
+  }
+
+  function updateTimerDOM() {
+    var clock = document.getElementById("focusClock");
+    var ring = document.getElementById("focusRingProgress");
+    var spark = document.getElementById("focusSparkDot");
+    var badge = document.getElementById("navTimerBadge");
+    if (badge) badge.textContent = fmtTime(state.timer.remainingSec);
+    if (clock) clock.textContent = fmtTime(state.timer.remainingSec);
+    if (ring) {
+      var ratio = state.timer.totalSec > 0 ? state.timer.remainingSec / state.timer.totalSec : 0;
+      var C = 2 * Math.PI * 102;
+      ring.setAttribute("stroke-dashoffset", String((1 - ratio) * C));
+      if (spark) {
+        var angle = -Math.PI / 2 + (1 - ratio) * 2 * Math.PI;
+        spark.setAttribute("cx", String(124 + 102 * Math.cos(angle)));
+        spark.setAttribute("cy", String(124 + 102 * Math.sin(angle)));
+      }
+    }
+  }
+
+  function startSessionFocus(sessionId) {
+    var sess = state.sessions.find(function(s) { return s.id === sessionId; }) || getNextOpenSession();
+    if (sess) {
+      if (state.timer.sessionId !== sess.id || state.timer.remainingSec === 0) {
+        state.timer.sessionId = sess.id;
+        state.timer.totalSec = (sess.minutes || 25) * 60;
+        state.timer.remainingSec = state.timer.totalSec;
+      }
+    }
+    state.timer.running = true;
+    state.timer.lastTickAt = Date.now();
+    saveState();
+    haptic(18);
+    switchView("focus");
+  }
+
+  function toggleFocusTimer() {
+    if (state.timer.running) {
+      state.timer.running = false;
+      state.timer.lastTickAt = null;
+      haptic(10);
+    } else {
+      if (state.timer.remainingSec <= 0) state.timer.remainingSec = state.timer.totalSec || 1500;
+      state.timer.running = true;
+      state.timer.lastTickAt = Date.now();
+      haptic(16);
+    }
+    saveState();
+    render();
+  }
+
+  function resetFocusTimer() {
+    state.timer.running = false;
+    state.timer.remainingSec = state.timer.totalSec || 1500;
+    state.timer.lastTickAt = null;
+    saveState();
+    render();
+  }
+
+  function completeFocusSession() {
+    pushUndo("Avslutade fokuspass");
+    state.timer.running = false;
+    state.timer.lastTickAt = null;
+    var sess = state.sessions.find(function(s) { return s.id === state.timer.sessionId; }) || getNextOpenSession();
+    if (sess) {
+      sess.done = true;
+      var sub = getSubject(sess.subjectId);
+      sub.mastery = Math.min(100, (sub.mastery || 60) + 4);
+      var matchIdx = state.flashcards.findIndex(function(c) { return c.subjectId === sess.subjectId; });
+      if (matchIdx >= 0) state.activeCardIndex = matchIdx;
+      state.lastCompletion = {
+        sessionId: sess.id,
+        subjectName: sub.name,
+        topic: sess.topic || sess.title,
+        nextRepDays: 3,
+        rated: false
+      };
+    }
+    cardFlipped = false;
+    saveState();
+    haptic([20, 40, 25]);
+    showToast("Pass klart! Bedöm ett repetitionskort nedan.", true);
+    switchView("flashcards");
+  }
+
+  function rateFlashcard(quality) {
+    var card = state.flashcards[state.activeCardIndex];
+    if (!card) return;
+    pushUndo("Bedömde repetitionskort (" + quality + ")");
+    if (quality === "Svårt") {
+      card.intervalDays = 1;
+      card.ease = Math.max(1.3, (card.ease || 2.5) - 0.2);
+    } else if (quality === "Bra") {
+      card.intervalDays = Math.max(3, Math.round((card.intervalDays || 1) * 2));
+      card.reps = (card.reps || 0) + 1;
+    } else {
+      card.intervalDays = Math.max(5, Math.round((card.intervalDays || 1) * 3));
+      card.ease = Math.min(3.0, (card.ease || 2.5) + 0.15);
+      card.reps = (card.reps || 0) + 1;
+    }
+    card.nextDay = (state.selectedDay + card.intervalDays) % 7;
+    var sub = getSubject(card.subjectId);
+    state.lastCompletion = {
+      sessionId: state.timer.sessionId,
+      subjectName: sub.name,
+      topic: card.topic || card.q,
+      nextRepDays: card.intervalDays,
+      rated: true,
+      rating: quality
+    };
+    saveState();
+    haptic(15);
+    showToast("Nästa repetition planerad om " + card.intervalDays + (card.intervalDays === 1 ? " dag" : " dagar") + " (" + DAY_FULL[card.nextDay] + ").", true);
+    render();
+  }
+
+  function computeBlockWednesdayPreview() {
+    var wedSessions = state.sessions.filter(function(s) { return s.day === 2; });
+    var completedOnWed = wedSessions.filter(function(s) { return s.done; });
+    var openOnWed = wedSessions.filter(function(s) { return !s.done; });
+    var moved = [];
+    var overflow = [];
+    openOnWed.forEach(function(s, idx) {
+      var targetDay = Math.min(6, 3 + idx);
+      var sub = getSubject(s.subjectId);
+      var deadline = typeof s.examDay === "number" ? s.examDay : (typeof sub.examDay === "number" ? sub.examDay : 6);
+      if (targetDay > deadline) {
+        overflow.push(Object.assign({}, s, { reason: "Prov ligger redan " + DAY_FULL[deadline] + " — ryms inte efter onsdag." }));
+      } else {
+        moved.push(Object.assign({}, s, { toDay: targetDay }));
+      }
+    });
+    return { completedOnWed: completedOnWed, moved: moved, overflow: overflow };
+  }
+
+  function openBlockWedModal() {
+    var res = computeBlockWednesdayPreview();
+    var preview = document.getElementById("blockWedPreview");
+    var beforeHtml = state.sessions.filter(function(s) { return s.day === 2; }).map(function(s) {
+      return '<div style="margin-bottom:5px">' + (s.done ? "✓ " : "○ ") + esc(s.title) + " (" + s.minutes + " min)</div>";
+    }).join("") || '<div style="color:var(--text-dim)">Inga pass på onsdag</div>';
+
+    var afterHtml =
+      res.completedOnWed.map(function(s) { return '<div style="margin-bottom:5px;color:var(--cyan)">✓ Kvar på onsdag: ' + esc(s.title) + '</div>'; }).join("") +
+      res.moved.map(function(s) { return '<div style="margin-bottom:5px">→ Flyttas till ' + DAY_FULL[s.toDay] + ': ' + esc(s.title) + '</div>'; }).join("") +
+      res.overflow.map(function(s) { return '<div style="margin-bottom:5px;color:var(--amber)">⚠ Ryms inte före provet: ' + esc(s.title) + '</div>'; }).join("");
+
+    preview.innerHTML =
+      '<div class="preview-box"><strong style="color:var(--cyan);display:block;margin-bottom:6px">Före (Onsdag)</strong>' + beforeHtml + '</div>' +
+      '<div class="preview-box"><strong style="color:var(--mint);display:block;margin-bottom:6px">Efter omplanering</strong>' + (afterHtml || '<div style="color:var(--text-dim)">Ingen ändring</div>') + '</div>';
+    document.getElementById("blockWedModal").classList.add("open");
+  }
+
+  function confirmBlockWednesday() {
+    pushUndo("Blockerade onsdag och omplanerade");
+    var res = computeBlockWednesdayPreview();
+    if (state.blockedDays.indexOf(2) === -1) state.blockedDays.push(2);
+    res.moved.forEach(function(m) {
+      var target = state.sessions.find(function(s) { return s.id === m.id; });
+      if (target) target.day = m.toDay;
+    });
+    var overflowIds = {};
+    res.overflow.forEach(function(o) { overflowIds[o.id] = true; });
+    state.overflowSessions = state.overflowSessions.filter(function(o) { return !overflowIds[o.id]; }).concat(res.overflow);
+    state.sessions = state.sessions.filter(function(s) { return !overflowIds[s.id]; });
+    saveState();
+    document.getElementById("blockWedModal").classList.remove("open");
+    haptic([15, 25, 15]);
+    showToast("Onsdag blockerad. " + res.moved.length + " pass flyttade, " + res.overflow.length + " ryms inte före provet.", true);
+    render();
+  }
+
+  function exportICS() {
+    var baseDate = new Date(2026, 11, 21);
+    var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Klartverk//Pluggveckan 7.0//SV", "CALSCALE:GREGORIAN"];
+    state.sessions.forEach(function(s, idx) {
+      var d = new Date(baseDate.getTime() + s.day * 86400000);
+      var y = d.getFullYear();
+      var m = String(d.getMonth() + 1).padStart(2, "0");
+      var day = String(d.getDate()).padStart(2, "0");
+      var startH = 16 + (idx % 3);
+      var startStr = y + m + day + "T" + String(startH).padStart(2, "0") + "0000";
+      var endMin = Math.min(59, Number(s.minutes) || 25);
+      var endStr = y + m + day + "T" + String(startH).padStart(2, "0") + String(endMin).padStart(2, "0") + "00";
+      lines.push("BEGIN:VEVENT", "UID:plu7-" + s.id + "@klartverk.local", "DTSTART:" + startStr, "DTEND:" + endStr,
+        "SUMMARY:" + s.title.replace(/[,;]/g, " "), "DESCRIPTION:Pluggveckan 7.0 (" + s.minutes + " min)", "END:VEVENT");
+    });
+    lines.push("END:VCALENDAR");
+    var content = lines.join("\r\n");
+    downloadFile("pluggveckan-7.0.ics", content, "text/calendar;charset=utf-8");
+    showToast("Exporterade " + state.sessions.length + " pass till .ics-kalender.", false);
+    return content;
+  }
+
+  function exportJSON() {
+    var json = JSON.stringify(state, null, 2);
+    downloadFile("pluggveckan-7.0-backup.json", json, "application/json;charset=utf-8");
+    showToast("Säkerhetskopia exporterad som JSON.", false);
+    return json;
+  }
+
+  function downloadFile(filename, content, mime) {
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function() { URL.revokeObjectURL(url); }, 500);
+  }
+
+  function renderHome() {
+    var doneDays = computeCompletedDays();
+    var pct = Math.round((doneDays / 7) * 100);
+    var daySessions = state.sessions.filter(function(s) { return s.day === state.selectedDay; });
+    var nextSess = getNextOpenSession(state.selectedDay);
+    var nextSub = nextSess ? getSubject(nextSess.subjectId) : null;
+    var arcPts = [
+      { x: 105, y: 112 }, { x: 215, y: 92 }, { x: 330, y: 74 },
+      { x: 450, y: 58 }, { x: 575, y: 44 }, { x: 700, y: 31 }, { x: 825, y: 20 }
+    ];
+
+    var nodesSvg = arcPts.map(function(pt, d) {
+      var ds = state.sessions.filter(function(s) { return s.day === d; });
+      var isDone = (ds.length > 0 && ds.every(function(s) { return s.done; })) || (d < 4 && ds.some(function(s) { return s.done; }));
+      var isSel = d === state.selectedDay;
+      var isBlocked = state.blockedDays.indexOf(d) !== -1;
+      var fill = isBlocked ? "#78350f" : isSel ? "#67e8f9" : isDone ? "#22d3ee" : "#1c1949";
+      var stroke = isBlocked ? "#fbbf24" : isSel ? "#ffffff" : isDone ? "#a5f3fc" : "#a78bfa";
+      var inner = isBlocked
+        ? '<text x="' + pt.x + '" y="' + (pt.y + 4) + '" text-anchor="middle" style="font-size:11px;fill:#fef3c7">!</text>'
+        : (isDone && !isSel)
+          ? '<path d="M' + (pt.x - 4.5) + ' ' + (pt.y + 0.5) + 'l3 3 5.5-6" stroke="#082f49" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+          : isSel
+            ? '<circle cx="' + pt.x + '" cy="' + pt.y + '" r="4.5" fill="#ffffff"/>'
+            : "";
+      return '<g class="day-node ' + (isSel ? "selected" : "") + '" data-day="' + d + '" tabindex="0" role="button" aria-label="' + DAY_FULL[d] + ' (' + ds.length + ' pass)">' +
+        (isSel ? '<circle class="node-halo" cx="' + pt.x + '" cy="' + pt.y + '" r="22" fill="rgba(103,232,249,0.34)"/>' : "") +
+        '<circle class="node-core" cx="' + pt.x + '" cy="' + pt.y + '" r="' + (isSel ? 13.5 : 11.5) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (isSel ? 2.8 : 2) + '"/>' +
+        inner +
+        '<text x="' + pt.x + '" y="' + (pt.y + 30) + '" text-anchor="middle">' + DAYS[d] + '</text></g>';
+    }).join("");
+
+    var hero =
+      '<section class="hero-stage">' +
+      '<svg class="hero-mountains" viewBox="0 0 960 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' +
+      '<defs><linearGradient id="mt1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#31246e" stop-opacity="0.72"/><stop offset="100%" stop-color="#111333" stop-opacity="0.95"/></linearGradient>' +
+      '<linearGradient id="mt2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1c1949" stop-opacity="0.9"/><stop offset="100%" stop-color="#0b0e26" stop-opacity="0.98"/></linearGradient>' +
+      '<linearGradient id="lakeG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a78bfa" stop-opacity="0.34"/><stop offset="100%" stop-color="#090c1e" stop-opacity="0.88"/></linearGradient>' +
+      '<radialGradient id="moonGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#c4b5fd" stop-opacity="0.55"/><stop offset="100%" stop-color="#c4b5fd" stop-opacity="0"/></radialGradient></defs>' +
+      '<circle cx="815" cy="68" r="56" fill="url(#moonGlow)"/>' +
+      '<path d="M826 30a34 34 0 1 0 18 62 28 28 0 1 1-18-62z" fill="#e9e5ff" opacity="0.92"/>' +
+      '<path d="M0 245 L110 175 L220 220 L355 152 L485 215 L625 148 L765 208 L890 158 L960 198 L960 320 L0 320 Z" fill="url(#mt1)"/>' +
+      '<path d="M0 272 L145 212 L270 258 L410 198 L535 256 L690 202 L835 252 L960 218 L960 320 L0 320 Z" fill="url(#mt2)"/>' +
+      '<ellipse cx="480" cy="296" rx="290" ry="26" fill="url(#lakeG)"/><path d="M0 320 L18 238 L34 320 M28 320 L50 220 L70 320 M892 320 L912 224 L934 320 M924 320 L944 242 L960 320" fill="#070a18" opacity="0.88"/></svg>' +
+      '<div class="hero-content"><div class="hero-head"><div>' +
+      '<div class="hero-eyebrow">Din pluggvecka</div><h1 class="hero-title">Vecka ' + state.weekNumber + '</h1>' +
+      '<div class="week-progress-row"><div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
+      '<span class="progress-label">' + doneDays + ' av 7 dagar</span></div></div>' +
+      '</div>' +
+      '<div class="week-arc-wrap"><svg class="week-arc-svg" viewBox="0 0 920 158" role="group" aria-label="Veckobana måndag till söndag">' +
+      '<defs><linearGradient id="arcGrad" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#67e8f9" stop-opacity="0.25"/><stop offset="48%" stop-color="#67e8f9" stop-opacity="0.95"/><stop offset="75%" stop-color="#c4b5fd" stop-opacity="0.85"/><stop offset="100%" stop-color="#a78bfa" stop-opacity="0.35"/></linearGradient></defs>' +
+      '<path d="M 35 132 Q 420 55 895 14" fill="none" stroke="url(#arcGrad)" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M 35 132 Q 420 55 895 14" fill="none" stroke="rgba(103,232,249,0.22)" stroke-width="9" stroke-linecap="round"/>' +
+      nodesSvg + '</svg></div></div></section>';
+
+    if (state.sessions.length === 0) {
+      return hero + '<div class="glass-card empty-state" style="margin-top:18px"><div style="font-size:2rem">🌌</div><h3>Inga planerade pass ännu</h3>' +
+        '<p style="color:var(--text-muted);max-width:420px">Skapa ditt första fokuspass eller läs in demoveckan för att se veckobanan lysa upp.</p>' +
+        '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">' +
+        '<button class="btn btn-primary" onclick="switchView(&quot;tasks&quot;)">+ Skapa första passet</button>' +
+        '<button class="btn" onclick="restoreDemo()">Läs in demovecka</button></div></div>';
+    }
+
+    var overflowHtml = state.overflowSessions.length ? (
+      '<div class="overflow-box" id="overflowBox"><h4>⚠ Ryms inte före provet (' + state.overflowSessions.length + ')</h4>' +
+      state.overflowSessions.map(function(o) {
+        return '<div style="font-size:0.84rem;margin-bottom:4px">• <strong>' + esc(o.title) + '</strong> — ' + esc(o.reason || "Kräver omprioritering") + '</div>';
+      }).join("") + '</div>'
+    ) : "";
+
+    var nextCard = '<section class="glass-card"><div class="card-title">Nästa pass</div>' +
+      (nextSess ? (
+        '<div class="next-session-body"><div class="subject-glyph" style="border-color:' + nextSub.color + '66">' + esc(nextSub.glyph) + '</div>' +
+        '<div style="min-width:0"><div class="next-subject">' + esc(nextSub.name) + '</div>' +
+        '<div class="next-topic">' + esc(nextSess.topic || nextSess.title) + ' · ' + nextSess.minutes + ' min</div></div></div>' +
+        '<div class="next-cta-row"><button class="btn btn-primary" id="btnStartNextSession" data-sid="' + esc(nextSess.id) + '">▶ Starta pass</button>' +
+        '<button class="btn" onclick="openBlockWedModal()">Blockera onsdag</button></div>'
+      ) : '<p style="color:var(--mint);font-weight:600">✓ Alla pass i veckan är klara!</p>') +
+      overflowHtml + '</section>';
+
+    var agendaItems = daySessions.length ? daySessions.map(function(s) {
+      return '<div class="agenda-item ' + (s.done ? "done" : "") + '">' +
+        '<button class="agenda-check ' + (s.done ? "checked" : "") + '" data-toggle-sid="' + esc(s.id) + '" aria-label="Markera ' + esc(s.title) + '">' + (s.done ? "✓" : "") + '</button>' +
+        '<div class="agenda-text" data-focus-sid="' + esc(s.id) + '"><div class="agenda-title">' + esc(s.title) + '</div>' +
+        '<div class="agenda-sub">' + esc(getSubject(s.subjectId).name) + ' · ' + esc(s.topic || "Fokus") + '</div></div>' +
+        '<span class="agenda-min">' + s.minutes + ' min</span></div>';
+    }).join("") : '<div style="padding:18px 8px;color:var(--text-muted);font-size:0.9rem">Inga pass planerade på ' + DAY_FULL[state.selectedDay].toLowerCase() + '.<br><button class="btn btn-sm" style="margin-top:10px" onclick="switchView(&quot;tasks&quot;)">+ Lägg till pass</button></div>';
+
+    var agendaCard = '<section class="glass-card"><div class="card-title" id="agendaHeading"><span>📅 Agenda · ' + DAY_FULL[state.selectedDay] + '</span>' +
+      (state.blockedDays.indexOf(state.selectedDay) !== -1 ? '<span class="nav-badge" style="background:rgba(251,191,36,0.2);color:#fbbf24">Blockerad</span>' : "") +
+      '</div><div class="agenda-list">' + agendaItems + '</div></section>';
+
+    var examCards = state.subjects.map(function(sub) {
+      var daysLeft = sub.examDay - state.selectedDay;
+      var badge = daysLeft < 0 ? 'Genomfört' : (daysLeft === 0 ? 'Prov idag!' : (daysLeft === 1 ? '1 dag kvar' : daysLeft + ' dagar kvar'));
+      var badgeColor = daysLeft <= 1 && daysLeft >= 0 ? '#fb7185' : (daysLeft < 0 ? '#6ee7b7' : sub.color);
+      return '<div class="exam-pill">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">' +
+        '<strong>' + esc(sub.name) + '</strong>' +
+        '<span style="font-size:0.78rem;font-weight:700;color:' + badgeColor + '">' + badge + '</span></div>' +
+        '<div style="font-size:0.8rem;color:var(--text-muted)">Provdag: ' + DAY_FULL[sub.examDay] + ' · Behärskning ' + sub.mastery + '%</div>' +
+        '<div class="progress-track" style="height:5px"><div class="progress-fill" style="width:' + sub.mastery + '%;background:' + sub.color + '"></div></div></div>';
+    }).join("");
+    var examSection = '<section class="glass-card" style="margin-top:16px"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><div class="card-title" style="margin:0">Provnedräkning</div><button class="btn btn-sm" id="btnHomePrintA4" onclick="window.print()">🖨 Skriv ut A4</button></div><div class="exam-countdown-grid">' + examCards + '</div></section>';
+    return hero + '<div class="home-grid" style="margin-top:18px">' + nextCard + agendaCard + '</div>' + examSection;
+  }
+
+  function renderFocus() {
+    var sess = state.sessions.find(function(s) { return s.id === state.timer.sessionId; }) || getNextOpenSession();
+    var sub = sess ? getSubject(sess.subjectId) : getSubject();
+    var ratio = state.timer.totalSec > 0 ? state.timer.remainingSec / state.timer.totalSec : 0;
+    var C = 2 * Math.PI * 102;
+    var dashOffset = (1 - ratio) * C;
+    var angle = -Math.PI / 2 + (1 - ratio) * 2 * Math.PI;
+    var sx = 124 + 102 * Math.cos(angle);
+    var sy = 124 + 102 * Math.sin(angle);
+
+    var picker = state.sessions.slice(0, 6).map(function(s) {
+      var active = s.id === state.timer.sessionId;
+      return '<div class="agenda-item" style="' + (active ? "border-color:var(--cyan);background:rgba(103,232,249,0.1)" : "") + '">' +
+        '<div class="agenda-text" data-select-focus="' + esc(s.id) + '"><div class="agenda-title">' + esc(s.title) + '</div>' +
+        '<div class="agenda-sub">' + DAY_FULL[s.day] + ' · ' + s.minutes + ' min' + (s.done ? " · ✓ Klar" : "") + '</div></div>' +
+        '<button class="btn btn-sm ' + (active ? "btn-primary" : "") + '" data-select-focus="' + esc(s.id) + '">' + (active ? "Aktiv" : "Välj") + '</button></div>';
+    }).join("");
+
+    return '<div class="focus-stage"><section class="glass-card focus-ring-card"><svg viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;width:100%;height:78px;pointer-events:none;opacity:0.42"><path d="M0 90 L65 36 L140 66 L220 26 L305 60 L400 32 L400 90 Z" fill="#31246e"/><path d="M0 90 L110 52 L205 74 L300 44 L400 66 L400 90 Z" fill="#17143b"/></svg>' +
+      '<div style="font-size:0.82rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--cyan);font-weight:700">Fokuspass</div>' +
+      '<h1 style="font-size:1.75rem;margin-top:4px;font-weight:800">' + esc(sub.name) + '</h1>' +
+      '<div style="color:var(--text-muted);font-size:0.95rem;margin-top:2px">' + esc(sess ? (sess.topic || sess.title) : "Fritt fokuspass") + ' · ' + Math.round((state.timer.totalSec || 1500) / 60) + ' min</div>' +
+      '<div class="focus-ring-wrap"><svg class="focus-ring-svg" viewBox="0 0 248 248"><defs>' +
+      '<linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#67e8f9"/><stop offset="55%" stop-color="#c4b5fd"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient>' +
+      '<filter id="glowRing" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>' +
+      '<circle cx="124" cy="124" r="102" fill="rgba(9,12,30,0.45)" stroke="rgba(167,139,250,0.2)" stroke-width="6"/>' +
+      '<circle id="focusRingProgress" cx="124" cy="124" r="102" fill="none" stroke="url(#ringGrad)" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + C + '" stroke-dashoffset="' + dashOffset + '" transform="rotate(-90 124 124)" filter="url(#glowRing)"/>' +
+      '<circle id="focusSparkDot" class="focus-spark" cx="' + sx + '" cy="' + sy + '" r="6.5" fill="#ffffff" filter="url(#glowRing)"/></svg>' +
+      '<div class="focus-time-overlay"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c4b5fd" stroke-width="1.8"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/></svg>' +
+      '<div class="focus-clock" id="focusClock">' + fmtTime(state.timer.remainingSec) + '</div>' +
+      '<div style="font-size:0.74rem;color:var(--text-muted);max-width:146px">' + (state.timer.running ? "Pågår · sparas" : "Pausad · 0 s förlust") + '</div></div></div>' +
+      '<div class="focus-controls"><button class="btn btn-primary" id="btnToggleTimer">' + (state.timer.running ? "⏸ Pausa" : "▶ Starta") + '</button>' +
+      '<button class="btn btn-mint" id="btnFinishSession">■ Avsluta pass</button></div>' +
+      '<div style="display:flex;gap:8px;margin-top:10px;justify-content:center;flex-wrap:wrap">' +
+      '<button class="btn btn-sm btn-ghost" id="btnResetTimer">↺ Återställ tid</button>' +
+      '<button class="btn btn-sm btn-ghost" onclick="switchView(&quot;flashcards&quot;)">⚡ Till flashcards</button></div></section>' +
+      '<section class="glass-card"><div class="card-title">Välj pass för fokus</div><div class="agenda-list">' + picker + '</div></section></div>';
+  }
+
+  function renderFlashcards() {
+    var cards = state.flashcards;
+    var idx = Math.min(state.activeCardIndex, Math.max(0, cards.length - 1));
+    var card = cards[idx];
+    var comp = state.lastCompletion;
+    var repDays = comp ? comp.nextRepDays : (card ? card.intervalDays : 3);
+
+    var cardHtml = card ? (
+      '<div class="flashcard-stage"><div class="flashcard-box ' + (cardFlipped ? "flipped" : "") + '" id="flashcardBox" tabindex="0" role="button" aria-label="Vänd repetitionskort">' +
+      '<div class="flashcard-face front">' +
+      '<div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#5b21b6;margin-bottom:10px">' + esc(getSubject(card.subjectId).name) + ' · ' + esc(card.topic) + '</div>' +
+      '<div class="flashcard-q">' + esc(card.q) + '</div>' +
+      '<div class="flashcard-hint">Tryck på kortet (eller Mellanslag) för att visa svaret</div>' +
+      '<svg class="flashcard-mountain" viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 L70 28 L145 52 L225 18 L315 48 L400 22 L400 70 Z" fill="#6d28d9" opacity="0.22"/><path d="M0 70 L110 40 L205 60 L300 34 L400 54 L400 70 Z" fill="#312e81" opacity="0.28"/></svg></div>' +
+      '<div class="flashcard-face back"><div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#0f766e">Svar</div>' +
+      '<div class="flashcard-a">' + esc(card.a) + '</div><div class="flashcard-hint">' + esc(card.note || "") + '</div>' +
+      '<svg class="flashcard-mountain" viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 L85 32 L175 56 L265 24 L350 48 L400 30 L400 70 Z" fill="#4f46e5" opacity="0.24"/></svg></div></div>' +
+      '<div class="flashcard-ratings"><button class="btn" id="rateHard" data-rate="Svårt">🧠 Svårt</button>' +
+      '<button class="btn btn-primary" id="rateGood" data-rate="Bra">✦ Bra</button>' +
+      '<button class="btn btn-mint" id="rateEasy" data-rate="Lätt">✓ Lätt</button></div></div>'
+    ) : "<p>Inga flashcards ännu.</p>";
+
+    return '<div class="focus-stage"><section class="glass-card">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">' +
+      '<div class="card-title" style="margin:0">FLASHCARDS · ' + (idx + 1) + ' / ' + cards.length + '</div>' +
+      '<div style="display:flex;gap:6px"><button class="btn btn-sm btn-ghost" id="btnPrevCard">←</button><button class="btn btn-sm btn-ghost" id="btnNextCard">→</button></div></div>' +
+      cardHtml + '</section>' +
+      '<section class="glass-card pass-done-card" id="postSessionPanel"><div class="card-title">Återkoppling i veckoplanen</div>' +
+      '<div style="font-size:1.25rem;font-weight:800">' + esc(comp ? comp.subjectName : (card ? getSubject(card.subjectId).name : "Matematik")) + '</div>' +
+      '<div style="color:var(--text-muted);margin-top:-10px">' + esc(comp ? comp.topic : (card ? card.topic : "Derivata")) + '</div>' +
+      '<div class="pass-done-pill" id="passDoneBadge">✓ ' + (comp ? "Pass klart" : "Redo för repetition") + '</div>' +
+      '<div class="next-rep-row"><span style="font-size:1.3rem">📅</span><div><div style="font-size:0.8rem;color:var(--text-muted)">Nästa repetition</div>' +
+      '<strong id="nextRepText">Om ' + repDays + (repDays === 1 ? " dag" : " dagar") + '</strong></div></div>' +
+      '<button class="btn" id="panelUndoBtn" ' + (undoStack.length ? "" : "disabled") + '>↶ Ångra senaste</button>' +
+      '<button class="btn btn-ghost" onclick="switchView(&quot;home&quot;)">← Tillbaka till veckobanan</button></section></div>';
+  }
+
+  function renderKmap() {
+    var subs = state.subjects;
+    var cx = 340, cy = 215;
+    var subCoords = [{ x: 165, y: 115 }, { x: 525, y: 120 }, { x: 340, y: 345 }, { x: 160, y: 325 }, { x: 530, y: 320 }];
+    var links = [];
+    var nodes = [
+      '<g class="kmap-node" data-knode="center"><circle cx="' + cx + '" cy="' + cy + '" r="38" fill="rgba(124,58,237,0.42)" stroke="#c4b5fd" stroke-width="2.5"/>' +
+      '<text x="' + cx + '" y="' + (cy - 3) + '" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">Vecka ' + state.weekNumber + '</text>' +
+      '<text x="' + cx + '" y="' + (cy + 14) + '" text-anchor="middle" fill="#67e8f9" font-size="11">' + computeCompletedDays() + '/7 d</text></g>'
+    ];
+
+    subs.forEach(function(s, idx) {
+      var p = subCoords[idx % subCoords.length];
+      var isSel = state.selectedKmapNode === s.id;
+      var C = 2 * Math.PI * 30;
+      var off = C * (1 - (s.mastery || 50) / 100);
+      links.push('<line x1="' + cx + '" y1="' + cy + '" x2="' + p.x + '" y2="' + p.y + '" stroke="' + s.color + '" stroke-opacity="0.45" stroke-width="2.2" stroke-dasharray="5 5"/>');
+
+      (s.topics || []).slice(0, 2).forEach(function(t, ti) {
+        var angle = (idx * 1.9 + ti * 1.15) - 0.8;
+        var tx = Math.max(66, Math.min(614, p.x + Math.cos(angle) * 105));
+        var ty = Math.max(40, Math.min(395, p.y + Math.sin(angle) * 76));
+        links.push('<line x1="' + p.x + '" y1="' + p.y + '" x2="' + tx + '" y2="' + ty + '" stroke="' + s.color + '" stroke-opacity="0.28" stroke-width="1.5"/>');
+        nodes.push('<g class="kmap-node" data-knode="' + esc(s.id) + '"><rect x="' + (tx - 54) + '" y="' + (ty - 14) + '" width="108" height="28" rx="14" fill="rgba(15,19,44,0.88)" stroke="' + s.color + '" stroke-opacity="0.55"/>' +
+          '<text x="' + tx + '" y="' + (ty + 4) + '" text-anchor="middle" fill="#e2e8ff" font-size="10.5" font-weight="600">' + esc(t.slice(0, 15)) + '</text></g>');
+      });
+
+      nodes.push('<g class="kmap-node" data-knode="' + esc(s.id) + '" tabindex="0" role="button" aria-label="' + esc(s.name) + ' ' + s.mastery + '%">' +
+        (isSel ? '<circle class="node-halo" cx="' + p.x + '" cy="' + p.y + '" r="42" fill="' + s.color + '33"/>' : "") +
+        '<circle class="kmap-ring-bg" cx="' + p.x + '" cy="' + p.y + '" r="30" fill="#12173a" stroke="rgba(255,255,255,0.12)" stroke-width="4"/>' +
+        '<circle cx="' + p.x + '" cy="' + p.y + '" r="30" fill="none" stroke="' + s.color + '" stroke-width="4.5" stroke-dasharray="' + C + '" stroke-dashoffset="' + off + '" transform="rotate(-90 ' + p.x + ' ' + p.y + ')" stroke-linecap="round"/>' +
+        '<text x="' + p.x + '" y="' + (p.y - 2) + '" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">' + esc(s.name.slice(0, 10)) + '</text>' +
+        '<text x="' + p.x + '" y="' + (p.y + 14) + '" text-anchor="middle" fill="' + s.color + '" font-size="11" font-weight="700">' + s.mastery + '%</text></g>');
+    });
+
+    var activeSub = getSubject(state.selectedKmapNode);
+    var subSessions = state.sessions.filter(function(s) { return s.subjectId === activeSub.id; });
+    var subCards = state.flashcards.filter(function(c) { return c.subjectId === activeSub.id; });
+
+    var sessHtml = subSessions.map(function(s) {
+      return '<div class="agenda-item ' + (s.done ? "done" : "") + '"><div class="agenda-text" data-focus-sid="' + esc(s.id) + '"><div class="agenda-title">' + esc(s.title) + '</div>' +
+        '<div class="agenda-sub">' + DAY_FULL[s.day] + ' · ' + s.minutes + ' min</div></div><button class="btn btn-sm btn-primary" data-focus-sid="' + esc(s.id) + '">▶</button></div>';
+    }).join("") || '<p style="color:var(--text-dim);font-size:0.85rem">Inga pass ännu.</p>';
+
+    return '<div class="kmap-layout"><section class="glass-card kmap-canvas-card">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div><h2 style="font-size:1.3rem">Visuell kunskapskarta</h2>' +
+      '<p style="font-size:0.84rem;color:var(--text-muted)">Klicka på ett ämne för att öppna dess pass och flashcards.</p></div>' +
+      '<span class="nav-badge">' + subs.length + ' ämnen</span></div>' +
+      '<svg class="kmap-svg" viewBox="0 0 680 430" role="group" aria-label="Interaktiv kunskapskarta">' + links.join("") + nodes.join("") + '</svg></section>' +
+      '<section class="glass-card" id="kmapInspector"><div class="card-title">Valt ämne</div>' +
+      '<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px"><div class="subject-glyph" style="width:48px;height:48px;font-size:1.2rem;border-color:' + activeSub.color + '">' + esc(activeSub.glyph) + '</div>' +
+      '<div><h3 style="font-size:1.2rem">' + esc(activeSub.name) + '</h3><div style="font-size:0.84rem;color:var(--cyan)">Behärskning: ' + activeSub.mastery + '%</div></div></div>' +
+      '<div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:10px">Pass (' + subSessions.length + ')</div>' +
+      '<div class="agenda-list" style="margin-bottom:14px">' + sessHtml + '</div>' +
+      '<button class="btn btn-mint" style="width:100%" id="btnPracticeSubCards" data-subid="' + esc(activeSub.id) + '">⚡ Öva ' + subCards.length + ' flashcards i ' + esc(activeSub.name) + '</button></section></div>';
+  }
+
+  function renderSubjects() {
+    var cards = state.subjects.map(function(s) {
+      return '<div class="kpi-card" style="border-color:' + s.color + '55"><div style="display:flex;justify-content:space-between;align-items:center">' +
+        '<strong style="font-size:1.05rem">' + esc(s.name) + '</strong><span class="nav-badge" style="color:' + s.color + ';background:' + s.color + '22">' + s.mastery + '%</span></div>' +
+        '<div class="progress-track" style="width:100%;margin:10px 0"><div class="progress-fill" style="width:' + s.mastery + '%;background:' + s.color + '"></div></div>' +
+        '<div class="kpi-sub">Moment: ' + esc((s.topics || []).join(", ")) + '</div></div>';
+    }).join("");
+    return '<section class="glass-card" style="margin-bottom:18px"><h2 style="font-size:1.3rem;margin-bottom:12px">Mina ämnen</h2><div class="kpi-grid">' + cards + '</div></section>' +
+      '<section class="glass-card"><h3 style="margin-bottom:12px">Lägg till nytt ämne</h3><form id="addSubjectForm" class="form-grid" novalidate>' +
+      '<div class="field"><label for="subNameInput">Ämnesnamn</label><input class="input" id="subNameInput" placeholder="t.ex. Historia" maxlength="60"></div>' +
+      '<div class="field"><label for="subTopicInput">Första delområde</label><input class="input" id="subTopicInput" placeholder="t.ex. Kalla kriget" maxlength="60"></div>' +
+      '<div class="field" style="justify-content:flex-end"><button type="submit" class="btn btn-primary">+ Lägg till ämne</button></div></form>' +
+      '<div class="field-error" id="subFormError"></div></section>';
+  }
+
+  function renderTasks() {
+    var subOpts = state.subjects.map(function(s) { return '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>'; }).join("");
+    var dayOpts = DAY_FULL.map(function(d, i) { return '<option value="' + i + '"' + (i === state.selectedDay ? " selected" : "") + '>' + d + '</option>'; }).join("");
+    var list = state.sessions.map(function(s) {
+      return '<div class="agenda-item ' + (s.done ? "done" : "") + '">' +
+        '<button class="agenda-check ' + (s.done ? "checked" : "") + '" data-toggle-sid="' + esc(s.id) + '">' + (s.done ? "✓" : "") + '</button>' +
+        '<div class="agenda-text" data-focus-sid="' + esc(s.id) + '"><div class="agenda-title">' + esc(s.title) + '</div>' +
+        '<div class="agenda-sub">' + DAY_FULL[s.day] + ' · ' + esc(getSubject(s.subjectId).name) + ' · ' + s.minutes + ' min</div></div>' +
+        '<button class="btn btn-sm btn-ghost" data-del-sid="' + esc(s.id) + '" aria-label="Ta bort pass">🗑</button></div>';
+    }).join("") || '<p style="color:var(--text-muted)">Inga pass ännu.</p>';
+
+    return '<section class="glass-card" style="margin-bottom:18px"><h2 style="font-size:1.3rem;margin-bottom:12px">Lägg till nytt studiepass</h2>' +
+      '<form id="addTaskForm" class="form-grid" novalidate>' +
+      '<div class="field"><label for="taskTitleInput">Passnamn</label><input class="input" id="taskTitleInput" placeholder="t.ex. Matematik – integraler" maxlength="80"></div>' +
+      '<div class="field"><label for="taskSubSelect">Ämne</label><select class="input" id="taskSubSelect">' + subOpts + '</select></div>' +
+      '<div class="field"><label for="taskDaySelect">Dag</label><select class="input" id="taskDaySelect">' + dayOpts + '</select></div>' +
+      '<div class="field"><label for="taskMinInput">Längd (min)</label><input class="input" id="taskMinInput" type="number" inputmode="numeric" min="5" max="180" value="' + state.settings.defaultMinutes + '"></div>' +
+      '<div class="field" style="justify-content:flex-end"><button type="submit" class="btn btn-primary">+ Spara pass</button></div></form>' +
+      '<div class="field-error" id="taskFormError"></div></section>' +
+      '<section class="glass-card"><div class="card-title">Alla pass i veckan (' + state.sessions.length + ')</div><div class="agenda-list">' + list + '</div></section>';
+  }
+
+  function renderPlanning() {
+    var cols = DAY_FULL.map(function(name, d) {
+      var ds = state.sessions.filter(function(s) { return s.day === d; });
+      var blocked = state.blockedDays.indexOf(d) !== -1;
+      var chips = ds.map(function(s) {
+        return '<div class="plan-chip ' + (s.done ? "done" : "") + '"><strong>' + (s.done ? "✓ " : "") + esc(s.title) + '</strong><div style="color:var(--text-dim);font-size:0.74rem">' + s.minutes + ' min</div></div>';
+      }).join("") || '<div style="font-size:0.78rem;color:var(--text-dim)">Ledig dag</div>';
+      return '<div class="plan-day-col ' + (blocked ? "blocked" : "") + '"><div class="plan-day-head"><span>' + name + '</span>' +
+        '<span style="font-size:0.75rem;color:' + (blocked ? "var(--amber)" : "var(--text-muted)") + '">' + (blocked ? "Blockerad" : ds.length + " pass") + '</span></div>' + chips + '</div>';
+    }).join("");
+
+    var over = state.overflowSessions.length ? (
+      '<div class="overflow-box"><h4>⚠ Ryms inte före provet (' + state.overflowSessions.length + ')</h4>' +
+      state.overflowSessions.map(function(o) { return '<div style="font-size:0.84rem">• ' + esc(o.title) + ' — ' + esc(o.reason) + '</div>'; }).join("") + '</div>'
+    ) : "";
+
+    return '<section class="glass-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px">' +
+      '<div><h2 style="font-size:1.3rem">Veckoplanering · Vecka ' + state.weekNumber + '</h2>' +
+      '<p style="font-size:0.86rem;color:var(--text-muted)">Alla 7 dagar med status, omplanering och kalenderexport.</p></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" onclick="openBlockWedModal()">🚧 Blockera onsdag</button>' +
+      '<button class="btn" onclick="exportICS()">📅 Exportera .ics</button></div></div><div class="plan-grid">' + cols + '</div>' + over + '</section>';
+  }
+
+  function renderStats() {
+    var doneSessions = state.sessions.filter(function(s) { return s.done; });
+    var totalMin = doneSessions.reduce(function(a, b) { return a + (Number(b.minutes) || 0); }, 0);
+    var avgMastery = Math.round(state.subjects.reduce(function(a, s) { return a + (s.mastery || 0); }, 0) / Math.max(1, state.subjects.length));
+    var dayMins = DAYS.map(function(_, d) {
+      return state.sessions.filter(function(s) { return s.day === d && s.done; }).reduce(function(a, b) { return a + b.minutes; }, 0);
+    });
+    var maxMin = Math.max.apply(null, [30].concat(dayMins));
+    var bars = dayMins.map(function(m, i) {
+      var h = Math.max(8, Math.round((m / maxMin) * 135));
+      var x = 35 + i * 86;
+      var y = 160 - h;
+      return '<rect x="' + x + '" y="' + y + '" width="44" height="' + h + '" rx="10" fill="' + (m > 0 ? "url(#barG)" : "rgba(255,255,255,0.08)") + '"/>' +
+        '<text x="' + (x + 22) + '" y="' + (y - 8) + '" text-anchor="middle" fill="#e2e8ff" font-size="11" font-weight="700">' + m + 'm</text>' +
+        '<text x="' + (x + 22) + '" y="182" text-anchor="middle" fill="#a9b2d8" font-size="12">' + DAYS[i] + '</text>';
+    }).join("");
+
+    return '<div class="kpi-grid" style="margin-bottom:18px">' +
+      '<div class="kpi-card"><div class="kpi-sub">Avklarade pass</div><div class="kpi-val">' + doneSessions.length + ' / ' + state.sessions.length + '</div></div>' +
+      '<div class="kpi-card"><div class="kpi-sub">Studietid denna vecka</div><div class="kpi-val">' + totalMin + ' min</div></div>' +
+      '<div class="kpi-card"><div class="kpi-sub">Snittbehärskning</div><div class="kpi-val" style="color:var(--cyan)">' + avgMastery + '%</div></div>' +
+      '<div class="kpi-card"><div class="kpi-sub">Aktiva dagar</div><div class="kpi-val" style="color:var(--mint)">' + computeCompletedDays() + ' / 7</div></div></div>' +
+      '<section class="glass-card"><div class="card-title">Studietid per dag (minuter)</div>' +
+      '<svg viewBox="0 0 640 200" style="width:100%;height:200px;display:block" role="img" aria-label="Stapeldiagram studietid">' + bars +
+      '<defs><linearGradient id="barG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#67e8f9"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs></svg></section>';
+  }
+
+  function renderSettings() {
+    var minOpts = [15, 20, 25, 30, 45].map(function(m) {
+      return '<option value="' + m + '"' + (state.settings.defaultMinutes === m ? " selected" : "") + '>' + m + ' min</option>';
+    }).join("");
+    return '<div class="settings-grid"><section class="glass-card"><h2 style="font-size:1.25rem;margin-bottom:12px">Upplevelse &amp; tillgänglighet</h2>' +
+      '<div class="toggle-row"><div><strong>Standardlängd för fokuspass</strong><div style="font-size:0.82rem;color:var(--text-muted)">Används vid nya pass</div></div>' +
+      '<select class="input" id="setDefaultMin" style="width:110px">' + minOpts + '</select></div>' +
+      '<div class="toggle-row"><div><strong>Haptisk återkoppling</strong><div style="font-size:0.82rem;color:var(--text-muted)">Diskret vibration på enheter som stöder det</div></div>' +
+      '<button class="switch" id="toggleHaptics" role="switch" aria-checked="' + state.settings.haptics + '"></button></div>' +
+      '<div class="toggle-row"><div><strong>Reducerad rörelse</strong><div style="font-size:0.82rem;color:var(--text-muted)">Stänger av stjärnblink och animationer</div></div>' +
+      '<button class="switch" id="toggleReducedMotion" role="switch" aria-checked="' + state.settings.reducedMotion + '"></button></div>' +
+      '<div class="toggle-row"><div><strong>Ljust dagsläge</strong><div style="font-size:0.82rem;color:var(--text-muted)">Högläsbart ljust tema för dagsljus</div></div>' +
+      '<button class="switch" id="toggleLightTheme" role="switch" aria-checked="' + Boolean(state.settings.lightTheme) + '"></button></div></section>' +
+      '<section class="glass-card"><h2 style="font-size:1.25rem;margin-bottom:12px">Data, import &amp; export</h2>' +
+      '<p style="font-size:0.86rem;color:var(--text-muted);margin-bottom:14px">All data stannar lokalt på din enhet. Import stöder Pluggveckan v1, v2, v4, v5, v6 och 7.0.</p>' +
+      '<div style="display:grid;gap:9px"><button class="btn btn-primary" id="btnExportJson">⬇ Exportera JSON-säkerhetskopia</button><button class="btn" id="btnPrintA4" onclick="window.print()">🖨 Skriv ut studieplan (A4)</button>' +
+      '<button class="btn" id="btnExportIcsSettings">📅 Exportera kalender (.ics)</button>' +
+      '<button class="btn" id="btnImportJson">⬆ Importera JSON (v1–7.0)</button>' +
+      '<button class="btn btn-ghost" id="btnRestoreDemo">↺ Återställ demovecka</button>' +
+      '<button class="btn btn-danger" id="btnClearAll">🗑 Töm alla pass (tomt läge)</button></div></section></div>';
+  }
+
+  function render() {
+    document.body.classList.toggle("reduced-motion", Boolean(state.settings.reducedMotion));
+    document.body.classList.toggle("light-theme", Boolean(state.settings.lightTheme));
+    var navCards = document.getElementById("navCardsBadge");
+    if (navCards) navCards.textContent = String(state.flashcards.length);
+    var navTimer = document.getElementById("navTimerBadge");
+    if (navTimer) navTimer.textContent = fmtTime(state.timer.remainingSec);
+
+    document.querySelectorAll(".nav-btn, .top-pill, .mob-nav-btn").forEach(function(btn) {
+      btn.classList.toggle("active", btn.dataset.view === currentView);
+    });
+
+    var root = document.getElementById("viewRoot");
+    root.classList.remove("view-enter");
+    void root.offsetWidth;
+    root.classList.add("view-enter");
+
+    if (currentView === "home") root.innerHTML = renderHome();
+    else if (currentView === "focus") root.innerHTML = renderFocus();
+    else if (currentView === "flashcards") root.innerHTML = renderFlashcards();
+    else if (currentView === "kmap") root.innerHTML = renderKmap();
+    else if (currentView === "subjects") root.innerHTML = renderSubjects();
+    else if (currentView === "tasks") root.innerHTML = renderTasks();
+    else if (currentView === "planning") root.innerHTML = renderPlanning();
+    else if (currentView === "stats") root.innerHTML = renderStats();
+    else if (currentView === "settings") root.innerHTML = renderSettings();
+
+    bindViewEvents();
+    syncUndoButtons();
+  }
+
+  function bindViewEvents() {
+    document.querySelectorAll(".day-node").forEach(function(n) {
+      var select = function() { state.selectedDay = Number(n.dataset.day); saveState(); haptic(8); render(); };
+      n.addEventListener("click", select);
+      n.addEventListener("keydown", function(e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(); } });
+    });
+
+    var startNext = document.getElementById("btnStartNextSession");
+    if (startNext) startNext.addEventListener("click", function() { startSessionFocus(startNext.dataset.sid); });
+
+    document.querySelectorAll("[data-toggle-sid]").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var s = state.sessions.find(function(x) { return x.id === btn.dataset.toggleSid; });
+        if (!s) return;
+        pushUndo((s.done ? "Öppnade" : "Avklarade") + " pass: " + s.title);
+        s.done = !s.done;
+        saveState();
+        haptic(12);
+        render();
+      });
+    });
+
+    document.querySelectorAll("[data-focus-sid]").forEach(function(el) {
+      el.addEventListener("click", function() { startSessionFocus(el.dataset.focusSid); });
+    });
+
+    document.querySelectorAll("[data-del-sid]").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var s = state.sessions.find(function(x) { return x.id === btn.dataset.delSid; });
+        if (!s) return;
+        pushUndo("Tog bort pass: " + s.title);
+        state.sessions = state.sessions.filter(function(x) { return x.id !== s.id; });
+        saveState();
+        showToast("Pass borttaget.", true);
+        render();
+      });
+    });
+
+    var btnTog = document.getElementById("btnToggleTimer");
+    if (btnTog) btnTog.addEventListener("click", toggleFocusTimer);
+    var btnFin = document.getElementById("btnFinishSession");
+    if (btnFin) btnFin.addEventListener("click", completeFocusSession);
+    var btnRes = document.getElementById("btnResetTimer");
+    if (btnRes) btnRes.addEventListener("click", resetFocusTimer);
+
+    document.querySelectorAll("[data-select-focus]").forEach(function(el) {
+      el.addEventListener("click", function() {
+        var s = state.sessions.find(function(x) { return x.id === el.dataset.selectFocus; });
+        if (!s) return;
+        state.timer.sessionId = s.id;
+        state.timer.totalSec = (s.minutes || 25) * 60;
+        state.timer.remainingSec = state.timer.totalSec;
+        state.timer.running = false;
+        saveState();
+        render();
+      });
+    });
+
+    var fcBox = document.getElementById("flashcardBox");
+    if (fcBox) {
+      var flip = function() { cardFlipped = !cardFlipped; fcBox.classList.toggle("flipped", cardFlipped); haptic(8); };
+      fcBox.addEventListener("click", flip);
+      fcBox.addEventListener("keydown", function(e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+    }
+    document.querySelectorAll("[data-rate]").forEach(function(btn) {
+      btn.addEventListener("click", function() { rateFlashcard(btn.dataset.rate); });
+    });
+    var prevC = document.getElementById("btnPrevCard");
+    if (prevC) prevC.addEventListener("click", function() { cardFlipped = false; state.activeCardIndex = (state.activeCardIndex - 1 + state.flashcards.length) % state.flashcards.length; render(); });
+    var nextC = document.getElementById("btnNextCard");
+    if (nextC) nextC.addEventListener("click", function() { cardFlipped = false; state.activeCardIndex = (state.activeCardIndex + 1) % state.flashcards.length; render(); });
+    var pUndo = document.getElementById("panelUndoBtn");
+    if (pUndo) pUndo.addEventListener("click", performUndo);
+
+    document.querySelectorAll(".kmap-node").forEach(function(n) {
+      if (n.dataset.knode === "center") return;
+      var pick = function() { state.selectedKmapNode = n.dataset.knode; saveState(); render(); };
+      n.addEventListener("click", pick);
+      n.addEventListener("keydown", function(e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+    });
+    var pracBtn = document.getElementById("btnPracticeSubCards");
+    if (pracBtn) pracBtn.addEventListener("click", function() {
+      var idx = state.flashcards.findIndex(function(c) { return c.subjectId === pracBtn.dataset.subid; });
+      if (idx >= 0) state.activeCardIndex = idx;
+      cardFlipped = false;
+      switchView("flashcards");
+    });
+
+    var subForm = document.getElementById("addSubjectForm");
+    if (subForm) {
+      subForm.addEventListener("submit", function(e) {
+        e.preventDefault();
+        var name = document.getElementById("subNameInput").value.trim();
+        var topic = document.getElementById("subTopicInput").value.trim() || "Grundmoment";
+        var err = document.getElementById("subFormError");
+        if (!name) { err.textContent = "Ange ett ämnesnamn (minst 1 tecken)."; return; }
+        err.textContent = "";
+        pushUndo("Lade till ämne: " + name);
+        var cols = ["#a78bfa", "#67e8f9", "#6ee7b7", "#fbbf24"];
+        state.subjects.push({ id: "sub-" + Date.now(), name: name, glyph: name.slice(0, 2), color: cols[state.subjects.length % 4], examDay: 5, mastery: 35, topics: [topic] });
+        saveState();
+        showToast("Ämne sparat: " + name, true);
+        render();
+      });
+    }
+
+    var taskForm = document.getElementById("addTaskForm");
+    if (taskForm) {
+      taskForm.addEventListener("submit", function(e) {
+        e.preventDefault();
+        var title = document.getElementById("taskTitleInput").value.trim();
+        var subjectId = document.getElementById("taskSubSelect").value;
+        var day = Number(document.getElementById("taskDaySelect").value);
+        var minutes = Number(document.getElementById("taskMinInput").value);
+        var err = document.getElementById("taskFormError");
+        if (!title) { err.textContent = "Ange ett namn för studiepasset."; return; }
+        if (!Number.isFinite(minutes) || minutes < 5 || minutes > 180) { err.textContent = "Ange längd mellan 5 och 180 minuter."; return; }
+        err.textContent = "";
+        pushUndo("Lade till pass: " + title);
+        state.sessions.push({ id: "s-" + Date.now(), day: day, subjectId: subjectId, title: title, topic: title, minutes: minutes, done: false });
+        saveState();
+        showToast("Pass tillagt på " + DAY_FULL[day] + ".", true);
+        render();
+      });
+    }
+
+    var setMin = document.getElementById("setDefaultMin");
+    if (setMin) setMin.addEventListener("change", function() { state.settings.defaultMinutes = Number(setMin.value); saveState(); showToast("Standardlängd uppdaterad.", false); });
+    var tHap = document.getElementById("toggleHaptics");
+    if (tHap) tHap.addEventListener("click", function() { state.settings.haptics = !state.settings.haptics; saveState(); render(); });
+    var tRed = document.getElementById("toggleReducedMotion");
+    if (tRed) tRed.addEventListener("click", function() { state.settings.reducedMotion = !state.settings.reducedMotion; saveState(); render(); });
+    var tLight = document.getElementById("toggleLightTheme");
+    if (tLight) tLight.addEventListener("click", function() { state.settings.lightTheme = !state.settings.lightTheme; saveState(); render(); showToast(state.settings.lightTheme ? "Ljust dagsläge aktiverat" : "Nattläge aktiverat"); });
+    var bExJ = document.getElementById("btnExportJson");
+    if (bExJ) bExJ.addEventListener("click", exportJSON);
+    var bExI = document.getElementById("btnExportIcsSettings");
+    if (bExI) bExI.addEventListener("click", exportICS);
+    var bImp = document.getElementById("btnImportJson");
+    if (bImp) bImp.addEventListener("click", function() { document.getElementById("importFileInput").click(); });
+    var bRes = document.getElementById("btnRestoreDemo");
+    if (bRes) bRes.addEventListener("click", restoreDemo);
+    var bClr = document.getElementById("btnClearAll");
+    if (bClr) bClr.addEventListener("click", function() {
+      pushUndo("Tömde alla pass");
+      state.sessions = [];
+      state.overflowSessions = [];
+      saveState();
+      switchView("home");
+    });
+  }
+
+  function switchView(v) { currentView = v; render(); }
+  function restoreDemo() { pushUndo("Återställde demovecka"); state = createDefaultState(); saveState(); showToast("Demovecka återställd.", true); render(); }
+  function closeMoreSheet() { document.getElementById("moreSheetModal").classList.remove("open"); }
+
+  document.querySelectorAll(".nav-btn, .top-pill, .mob-nav-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() { switchView(btn.dataset.view); });
+  });
+  document.getElementById("btnBlockWedTop").addEventListener("click", openBlockWedModal);
+  document.getElementById("closeBlockWed").addEventListener("click", function() { document.getElementById("blockWedModal").classList.remove("open"); });
+  document.getElementById("cancelBlockWed").addEventListener("click", function() { document.getElementById("blockWedModal").classList.remove("open"); });
+  document.getElementById("confirmBlockWed").addEventListener("click", confirmBlockWednesday);
+  document.getElementById("undoBtn").addEventListener("click", performUndo);
+  document.getElementById("mobUndoBtn").addEventListener("click", performUndo);
+  document.getElementById("toastUndoBtn").addEventListener("click", performUndo);
+  document.getElementById("btnQuickExportIcs").addEventListener("click", exportICS);
+  document.getElementById("btnQuickFocus").addEventListener("click", function() { switchView("focus"); });
+  document.getElementById("mobMoreBtn").addEventListener("click", function() { document.getElementById("moreSheetModal").classList.add("open"); });
+  document.getElementById("closeMoreSheet").addEventListener("click", closeMoreSheet);
+  document.getElementById("btnDismissError").addEventListener("click", hideStorageError);
+  document.getElementById("btnExportFromError").addEventListener("click", exportJSON);
+
+  document.getElementById("importFileInput").addEventListener("change", function(e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function() {
+      try {
+        var parsed = JSON.parse(String(reader.result));
+        pushUndo("Importerade fil: " + file.name);
+        state = migrateState(parsed);
+        saveState();
+        showToast("Importerade " + state.sessions.length + " pass från " + file.name, true);
+        switchView("home");
+      } catch (err) {
+        showStorageError("Ogiltig JSON-fil: " + (err.message || "kunde inte läsas"));
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  });
+
+  window.switchView = switchView;
+  window.openBlockWedModal = openBlockWedModal;
+  window.closeMoreSheet = closeMoreSheet;
+  window.exportICS = exportICS;
+  window.restoreDemo = restoreDemo;
+  window.__plu7 = {
+    getState: function() { return state; },
+    importData: function(obj) { pushUndo("Importerade data"); state = migrateState(obj); saveState(); render(); return state.sessions.length; },
+    exportICS: exportICS,
+    exportJSON: exportJSON
+  };
+
+  initStarField();
+  startTimerLoop();
+  render();
+})();
+</script>
+</body>
+</html>

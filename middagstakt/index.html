@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#4A0E20">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Middagstakt 7.0 — Körschema &amp; Kvällsläge</title>
+<style>
+:root {
+  --ivory: #FAF3EC;
+  --ivory-card: #FFFBF7;
+  --ivory-soft: #F3E7DC;
+  --burgundy: #4E0F21;
+  --burgundy-deep: #360815;
+  --burgundy-mid: #63182D;
+  --copper: #B56B45;
+  --copper-light: #D79C7A;
+  --copper-line: #DCBFB0;
+  --blush: #E8D5CB;
+  --blush-hover: #DFC6B9;
+  --ink: #34131C;
+  --muted: #7C5A62;
+  --emerald: #2F855A;
+  --emerald-dot: #48BB78;
+  --olive-badge: #5B5738;
+  --danger: #9B2C2C;
+  --danger-bg: #FFF1F0;
+  --shadow-soft: 0 12px 32px rgba(78, 15, 33, 0.08);
+  --shadow-elev: 0 20px 48px rgba(54, 8, 21, 0.18);
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-pill: 999px;
+  --serif: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, "Times New Roman", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--ivory);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+button, input, select, textarea { font-family: inherit; color: inherit; }
+button {
+  cursor: pointer; border: none; background: none;
+  transition: transform 140ms var(--ease), box-shadow 180ms var(--ease), background-color 180ms var(--ease), border-color 180ms var(--ease), opacity 160ms ease;
+}
+button:active { transform: scale(0.97); }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2.5px solid var(--copper); outline-offset: 2px;
+}
+
+.storage-banner {
+  display: none; background: var(--danger-bg); border-bottom: 1.5px solid #E5A0A0;
+  color: var(--danger); padding: 10px 20px; font-size: 14px;
+  align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.storage-banner.visible { display: flex; }
+.storage-banner .btn-copy {
+  background: var(--danger); color: #fff; padding: 8px 14px;
+  border-radius: var(--radius-pill); font-weight: 600; font-size: 13px; min-height: 36px;
+}
+
+.desktop-shell { max-width: 1320px; margin: 0 auto; padding: 18px 28px 44px; }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--copper-line); flex-wrap: wrap;
+}
+.brand {
+  font-family: var(--serif); font-size: 25px; font-weight: 700;
+  letter-spacing: -0.02em; color: var(--burgundy); display: flex; align-items: center; gap: 8px;
+}
+.nav-tabs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.nav-tab {
+  padding: 10px 16px; font-size: 15px; font-weight: 500; color: var(--muted);
+  border-radius: 10px; position: relative; min-height: 42px;
+}
+.nav-tab:hover { color: var(--burgundy); background: rgba(181, 107, 69, 0.08); }
+.nav-tab.active { color: var(--burgundy); font-weight: 600; }
+.nav-tab.active::after {
+  content: ""; position: absolute; left: 14px; right: 14px; bottom: 2px;
+  height: 2.5px; border-radius: 2px; background: var(--burgundy);
+}
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+.live-pill {
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 15px;
+  border-radius: var(--radius-pill); border: 1px solid var(--copper-line);
+  background: var(--ivory-card); color: var(--burgundy); font-size: 13.5px; font-weight: 600;
+  box-shadow: 0 2px 8px rgba(78, 15, 33, 0.04);
+}
+.live-dot {
+  width: 9px; height: 9px; border-radius: 50%; background: var(--emerald-dot);
+  box-shadow: 0 0 0 3px rgba(72, 187, 120, 0.22); animation: pulseDot 2.2s infinite ease-in-out;
+}
+.live-pill.paused .live-dot { background: var(--copper); box-shadow: none; animation: none; }
+.icon-btn {
+  width: 42px; height: 42px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--burgundy); border: 1px solid transparent; position: relative;
+}
+.icon-btn:hover { background: rgba(181, 107, 69, 0.1); border-color: var(--copper-line); }
+.alert-badge {
+  position: absolute; top: 6px; right: 6px; width: 9px; height: 9px;
+  border-radius: 50%; background: var(--danger); display: none;
+}
+.alert-badge.visible { display: block; }
+
+.hero {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 420px);
+  align-items: center; gap: 18px; padding: 20px 0 12px; position: relative;
+}
+.hero-title {
+  font-family: var(--serif); font-style: italic; font-weight: 400;
+  font-size: clamp(40px, 4.6vw, 62px); line-height: 1.04; color: var(--burgundy);
+  margin: 0; letter-spacing: -0.015em; word-break: break-word;
+}
+.hero-sub-row { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
+.hero-line { width: 46px; height: 1.5px; background: linear-gradient(90deg, transparent, var(--copper)); }
+.hero-line.right { background: linear-gradient(90deg, var(--copper), transparent); }
+.hero-sub { font-size: 12.5px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.botanical-desktop {
+  width: 100%; max-width: 420px; height: auto; justify-self: end;
+  transform-origin: 95% 20%; animation: gentleBreeze 8s ease-in-out infinite;
+}
+
+.section-bar {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 16px; flex-wrap: wrap; margin: 8px 0 18px;
+}
+.section-h2 { font-family: var(--serif); font-size: 28px; font-weight: 400; color: var(--burgundy); margin: 0; }
+.section-kicker { font-size: 11.5px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+.action-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.btn-outline-copper {
+  display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; min-height: 42px;
+  border-radius: var(--radius-pill); border: 1.5px solid var(--copper); background: var(--ivory-card);
+  color: var(--burgundy); font-size: 14px; font-weight: 600; box-shadow: 0 3px 10px rgba(181, 107, 69, 0.1);
+}
+.btn-outline-copper:hover { background: #F9EDE4; box-shadow: 0 6px 16px rgba(181, 107, 69, 0.18); transform: translateY(-1px); }
+.btn-burgundy {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 20px; min-height: 42px; border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, var(--burgundy) 0%, var(--burgundy-mid) 100%);
+  color: var(--ivory); font-size: 14px; font-weight: 600; box-shadow: 0 6px 18px rgba(78, 15, 33, 0.22);
+}
+.btn-burgundy:hover { box-shadow: 0 10px 24px rgba(78, 15, 33, 0.3); transform: translateY(-1px); }
+.btn-copper-grad {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 22px; min-height: 48px; border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, #E2AC89 0%, #C27B54 55%, #A6603B 100%);
+  color: #2A0912; font-size: 15px; font-weight: 700; box-shadow: 0 8px 22px rgba(181, 107, 69, 0.34);
+}
+.btn-copper-grad:hover { filter: brightness(1.04); transform: translateY(-1px); }
+.btn-ghost {
+  display: inline-flex; align-items: center; gap: 6px; padding: 9px 15px; min-height: 40px;
+  border-radius: var(--radius-pill); border: 1px solid var(--copper-line); background: transparent;
+  color: var(--burgundy); font-size: 13.5px; font-weight: 600;
+}
+.btn-ghost:hover { background: rgba(181, 107, 69, 0.08); }
+
+.confirm-strip {
+  display: none; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 11px 18px; margin-bottom: 16px; border-radius: var(--radius-md);
+  background: linear-gradient(90deg, #F5EFE4 0%, #FAF3EC 100%); border: 1px solid #C8B48A;
+  color: var(--burgundy); box-shadow: var(--shadow-soft); animation: slideDown 260ms var(--ease); flex-wrap: wrap;
+}
+.confirm-strip.visible { display: flex; }
+.confirm-badge {
+  display: inline-flex; align-items: center; gap: 8px; background: var(--olive-badge);
+  color: #FDF8F2; padding: 5px 13px; border-radius: var(--radius-pill); font-size: 13px; font-weight: 600;
+}
+.conflict-strip {
+  display: none; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 11px 18px; margin-bottom: 16px; border-radius: var(--radius-md);
+  background: var(--danger-bg); border: 1px solid #E5A0A0; color: var(--danger);
+  font-size: 13.5px; font-weight: 600; flex-wrap: wrap;
+}
+.conflict-strip.visible { display: flex; }
+
+.timeline-card {
+  background: var(--ivory-card); border: 1px solid var(--copper-line);
+  border-radius: var(--radius-lg); padding: 22px 22px 24px;
+  box-shadow: var(--shadow-soft); position: relative; overflow: hidden;
+}
+.timeline-grid {
+  display: grid; grid-template-columns: 124px minmax(0, 1fr);
+  row-gap: 12px; align-items: center; position: relative;
+}
+.axis-spacer { height: 34px; }
+.axis-wrap { position: relative; height: 36px; border-bottom: 1px solid var(--copper-line); }
+.axis-tick {
+  position: absolute; bottom: 0; transform: translateX(-50%);
+  font-size: 12px; font-weight: 600; color: var(--muted); padding-bottom: 10px; white-space: nowrap;
+}
+.axis-tick::after {
+  content: ""; position: absolute; left: 50%; bottom: 0; width: 1px; height: 7px; background: var(--copper-line);
+}
+.axis-tick:first-child { transform: translateX(0); }
+.axis-tick:last-child { transform: translateX(-100%); }
+
+.track-label {
+  display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600;
+  color: var(--burgundy); padding-right: 10px; min-width: 0;
+}
+.track-icon {
+  width: 30px; height: 30px; border-radius: 10px; background: var(--ivory-soft);
+  display: inline-flex; align-items: center; justify-content: center; color: var(--copper); flex-shrink: 0;
+}
+.track-lane {
+  position: relative; height: 62px; border-radius: 12px;
+  background: linear-gradient(180deg, rgba(243, 231, 220, 0.42) 0%, rgba(250, 243, 236, 0.25) 100%);
+  border: 1px solid rgba(220, 191, 176, 0.48); min-width: 0;
+}
+.tl-item {
+  position: absolute; top: 6px; bottom: 6px; border-radius: 11px; padding: 6px 11px;
+  background: var(--blush); color: var(--burgundy); border: 1px solid rgba(181, 107, 69, 0.28);
+  display: flex; flex-direction: column; justify-content: center; text-align: left;
+  overflow: hidden; min-width: 98px;
+  transition: left 380ms var(--ease), width 380ms var(--ease), transform 160ms var(--ease), box-shadow 180ms var(--ease), background-color 180ms var(--ease);
+}
+.tl-item:hover { background: var(--blush-hover); box-shadow: 0 6px 16px rgba(78, 15, 33, 0.12); transform: translateY(-1px); z-index: 4; }
+.tl-item.selected {
+  background: linear-gradient(135deg, var(--burgundy) 0%, var(--burgundy-mid) 100%);
+  color: var(--ivory); border-color: var(--burgundy); box-shadow: 0 8px 22px rgba(78, 15, 33, 0.28); z-index: 5;
+}
+.tl-item.conflict { border: 2px solid var(--danger); box-shadow: 0 0 0 3px rgba(155, 44, 44, 0.18); }
+.tl-title {
+  font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; display: flex; align-items: center; gap: 5px;
+}
+.tl-time { font-size: 11px; opacity: 0.9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em; }
+.lock-mini { width: 12px; height: 12px; flex-shrink: 0; opacity: 0.82; }
+
+.now-overlay { position: absolute; top: 0; bottom: 0; left: 124px; right: 0; pointer-events: none; z-index: 6; }
+.now-line {
+  position: absolute; top: 32px; bottom: -4px; width: 2px;
+  background: linear-gradient(180deg, var(--copper) 0%, rgba(181, 107, 69, 0.72) 85%, rgba(181, 107, 69, 0.1) 100%);
+  box-shadow: 0 0 12px rgba(181, 107, 69, 0.55); transform: translateX(-50%);
+}
+.now-pill {
+  position: absolute; top: -2px; transform: translateX(-50%);
+  background: var(--burgundy); color: var(--ivory); font-size: 11.5px; font-weight: 700;
+  padding: 3px 10px; border-radius: var(--radius-pill); letter-spacing: 0.03em;
+  box-shadow: 0 4px 12px rgba(78, 15, 33, 0.25); white-space: nowrap;
+}
+.now-dot {
+  position: absolute; top: 29px; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--copper); border: 2px solid var(--ivory-card);
+  box-shadow: 0 0 0 4px rgba(181, 107, 69, 0.25); transform: translateX(-50%);
+}
+
+.detail-card {
+  margin-top: 18px; background: var(--ivory-card); border: 1px solid var(--copper-line);
+  border-radius: var(--radius-lg); padding: 18px 22px; box-shadow: var(--shadow-soft);
+  display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 18px; align-items: center;
+}
+.detail-kicker { font-size: 11.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--copper); font-weight: 700; }
+.detail-title { font-family: var(--serif); font-size: 24px; color: var(--burgundy); margin: 4px 0; word-break: break-word; }
+.detail-meta { display: flex; gap: 12px; flex-wrap: wrap; font-size: 13.5px; color: var(--muted); margin-top: 6px; }
+.detail-chip {
+  display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px;
+  border-radius: var(--radius-pill); background: var(--ivory-soft); color: var(--burgundy);
+  font-size: 12.5px; font-weight: 600;
+}
+.detail-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+.view-panel { display: none; animation: fadeIn 220ms var(--ease); }
+.view-panel.active { display: block; }
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 14px; }
+.info-card {
+  background: var(--ivory-card); border: 1px solid var(--copper-line);
+  border-radius: var(--radius-md); padding: 16px; box-shadow: 0 4px 14px rgba(78, 15, 33, 0.05); min-width: 0;
+}
+.info-card h3 { font-family: var(--serif); font-size: 19px; color: var(--burgundy); margin: 0 0 6px; word-break: break-word; }
+.info-card p { margin: 4px 0; font-size: 13.5px; color: var(--muted); }
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.stat-box { background: var(--ivory-card); border: 1px solid var(--copper-line); border-radius: var(--radius-md); padding: 16px; }
+.stat-val { font-family: var(--serif); font-size: 32px; color: var(--burgundy); line-height: 1.1; }
+.stat-lbl { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+
+.empty-state {
+  display: none; text-align: center; padding: 46px 24px;
+  background: var(--ivory-card); border: 1.5px dashed var(--copper-line); border-radius: var(--radius-lg);
+}
+.empty-state.visible { display: block; }
+.empty-state h3 { font-family: var(--serif); font-size: 24px; color: var(--burgundy); margin: 0 0 8px; }
+.empty-state p { color: var(--muted); margin: 0 0 18px; }
+
+/* MOBILE LUXURY EVENING SHELL */
+.mobile-shell {
+  display: none; min-height: 100vh;
+  background: radial-gradient(circle at 82% 72%, rgba(198, 122, 72, 0.24) 0%, transparent 48%),
+              radial-gradient(circle at 18% 18%, rgba(154, 72, 58, 0.20) 0%, transparent 42%),
+              linear-gradient(170deg, #430A1A 0%, #541224 48%, #2E0611 100%);
+  color: #FAF1E8; position: relative; overflow: hidden;
+  padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+}
+.mobile-shell.no-candlelight { background: linear-gradient(170deg, #3D0918 0%, #4E0F21 100%); }
+.botanical-corner { display: block; width: 100%; height: auto; pointer-events: none; }
+.botanical-tl { position: absolute; top: 62px; left: -16px; width: 132px; transform: rotate(180deg) scaleX(-1); opacity: 0.72; pointer-events: none; z-index: 1; }
+.botanical-br { position: absolute; bottom: 74px; right: -6px; width: 196px; opacity: 0.92; pointer-events: none; z-index: 1; }
+.m-topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 10px; position: relative; z-index: 3;
+}
+.m-brand { font-family: var(--serif); font-size: 21px; font-weight: 700; color: #FAF1E8; }
+.m-menu-btn {
+  width: 48px; height: 48px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center;
+  color: #FAF1E8; background: rgba(250, 241, 232, 0.08); border: 1px solid rgba(215, 156, 122, 0.28);
+}
+.m-stage {
+  position: relative; z-index: 3; padding: 6px 20px 18px; text-align: center;
+  display: flex; flex-direction: column; align-items: center;
+}
+.m-status {
+  display: inline-flex; align-items: center; gap: 8px; font-size: 11.5px;
+  letter-spacing: 0.22em; text-transform: uppercase; color: #EBD8C8; font-weight: 600; margin-bottom: 6px;
+}
+.m-couple { font-family: var(--serif); font-style: italic; font-size: 21px; color: #F3DEC9; margin: 2px 0 6px; }
+.m-rings { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 14px; opacity: 0.85; }
+.m-rings::before, .m-rings::after { content: ""; width: 34px; height: 1px; background: rgba(215, 156, 122, 0.55); }
+.m-kicker { display: flex; align-items: center; gap: 10px; font-size: 12px; letter-spacing: 0.22em; text-transform: uppercase; color: #DFB599; font-weight: 600; }
+.m-speaker {
+  font-family: var(--serif); font-size: clamp(40px, 12vw, 56px); font-weight: 400;
+  line-height: 1.08; color: #FFF8F0; margin: 8px 0 8px; word-break: break-word; max-width: 100%;
+}
+.m-time-row { display: inline-flex; align-items: center; gap: 9px; font-family: var(--serif); font-size: 32px; color: #FAF1E8; margin-bottom: 12px; }
+.m-cd-pill {
+  display: inline-flex; align-items: center; gap: 8px; padding: 7px 18px;
+  border-radius: var(--radius-pill); background: rgba(250, 241, 232, 0.12);
+  border: 1px solid rgba(215, 156, 122, 0.35); color: #FCEEE2; font-size: 14px; font-weight: 600; margin-bottom: 16px;
+}
+.m-cd-ring {
+  width: 10px; height: 10px; border-radius: 50%; background: #E2AC89;
+  box-shadow: 0 0 0 4px rgba(226, 172, 137, 0.28); animation: pulseRing 2s infinite ease-in-out;
+}
+.m-confirm-badge {
+  display: none; align-items: center; gap: 7px; padding: 7px 16px; border-radius: var(--radius-pill);
+  background: rgba(91, 87, 56, 0.92); border: 1px solid rgba(226, 198, 137, 0.45);
+  color: #FFF7EC; font-size: 13.5px; font-weight: 600; margin-bottom: 12px; animation: popIn 240ms var(--ease);
+}
+.m-confirm-badge.visible { display: inline-flex; }
+.m-actions { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 11px; }
+.m-btn-ivory {
+  width: 100%; min-height: 54px; border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, #FBF3EB 0%, #EFE0D1 100%); color: #360815;
+  font-size: 16.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+  gap: 9px; box-shadow: 0 10px 26px rgba(15, 2, 6, 0.35);
+}
+.m-btn-undo {
+  display: none; width: 100%; min-height: 48px; border-radius: var(--radius-pill);
+  background: rgba(34, 4, 12, 0.62); border: 1.5px solid rgba(226, 172, 137, 0.55);
+  color: #FFF6ED; font-size: 15px; font-weight: 600; align-items: center; justify-content: center; gap: 8px;
+}
+.m-btn-undo.visible { display: inline-flex; }
+.m-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.m-btn-sec {
+  min-height: 50px; border-radius: var(--radius-pill);
+  background: rgba(250, 241, 232, 0.11); border: 1px solid rgba(215, 156, 122, 0.34);
+  color: #FAF1E8; font-size: 14.5px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+}
+
+.m-subview { display: none; position: relative; z-index: 3; padding: 6px 16px 20px; }
+.m-subview.active { display: block; }
+.m-card {
+  background: rgba(255, 251, 247, 0.96); color: var(--ink); border-radius: var(--radius-md);
+  padding: 14px 16px; margin-bottom: 10px; border: 1px solid rgba(215, 156, 122, 0.45);
+}
+.m-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.m-card-title { font-family: var(--serif); font-size: 17px; color: var(--burgundy); font-weight: 700; word-break: break-word; }
+.m-card-time { font-size: 13px; font-weight: 700; color: var(--copper); white-space: nowrap; }
+
+.m-bottom-nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  background: rgba(42, 6, 16, 0.95); backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(215, 156, 122, 0.25);
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+}
+.m-nav-btn {
+  min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; color: rgba(243, 222, 201, 0.65); font-size: 11px; font-weight: 600; border-radius: 12px;
+}
+.m-nav-btn.active { color: #FFF7EE; background: rgba(215, 156, 122, 0.16); }
+
+/* MODALS & SHEETS */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(34, 5, 13, 0.62); backdrop-filter: blur(5px);
+  display: none; align-items: center; justify-content: center; padding: 18px; z-index: 50;
+}
+.modal-backdrop.open { display: flex; animation: fadeIn 180ms ease; }
+.sheet-card {
+  width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
+  background: var(--ivory-card); color: var(--ink); border: 1.5px solid var(--copper-line);
+  border-radius: 24px; padding: 24px 24px 22px; box-shadow: var(--shadow-elev); animation: sheetUp 260ms var(--ease);
+}
+.sheet-handle { width: 42px; height: 4px; border-radius: 4px; background: var(--copper-line); margin: -8px auto 14px; }
+.sheet-title { font-family: var(--serif); font-size: 24px; color: var(--burgundy); margin: 0 0 6px; text-align: center; }
+.ripple-hero { font-family: var(--serif); font-size: 32px; color: var(--burgundy); text-align: center; margin: 8px 0 16px; }
+.ripple-list {
+  border-top: 1px solid var(--copper-line); border-bottom: 1px solid var(--copper-line);
+  padding: 10px 0; margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px;
+}
+.ripple-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14.5px; }
+.ripple-row .tag { font-size: 11.5px; padding: 2px 8px; border-radius: var(--radius-pill); background: var(--ivory-soft); color: var(--muted); font-weight: 600; }
+.ripple-row.locked .tag { background: #EFE7DF; color: var(--burgundy); }
+.ripple-conflict {
+  background: var(--danger-bg); border: 1px solid #E5A0A0; color: var(--danger);
+  border-radius: 12px; padding: 10px 13px; font-size: 13px; font-weight: 600; margin-bottom: 16px;
+}
+.sheet-actions { display: flex; flex-direction: column; gap: 10px; }
+.sheet-actions .btn-burgundy, .sheet-actions .btn-ghost { width: 100%; min-height: 48px; justify-content: center; font-size: 15.5px; }
+
+.form-grid { display: flex; flex-direction: column; gap: 12px; margin: 14px 0 18px; }
+.field label { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
+.field input, .field select, .field textarea {
+  width: 100%; min-height: 42px; padding: 9px 12px; border-radius: 11px;
+  border: 1.5px solid var(--copper-line); background: #fff; font-size: 14.5px; color: var(--ink);
+}
+.form-error {
+  display: none; color: var(--danger); background: var(--danger-bg);
+  border: 1px solid #E5A0A0; border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 600;
+}
+.form-error.visible { display: block; }
+.toggle-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 0; border-bottom: 1px solid rgba(220, 191, 176, 0.5);
+}
+.toggle-row input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--burgundy); }
+
+@keyframes pulseDot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.18); opacity: 0.8; } }
+@keyframes pulseRing { 0%, 100% { box-shadow: 0 0 0 3px rgba(226, 172, 137, 0.28); } 50% { box-shadow: 0 0 0 7px rgba(226, 172, 137, 0.12); } }
+@keyframes gentleBreeze { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(1.4deg); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes sheetUp { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes popIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+
+@media (max-width: 768px) {
+  .desktop-shell { display: none !important; }
+  .mobile-shell { display: block; }
+  .modal-backdrop { align-items: flex-end; padding: 0; }
+  .sheet-card { max-width: 100%; border-radius: 26px 26px 0 0; padding: 20px 20px calc(22px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 960px) and (min-width: 769px) {
+  .desktop-shell { padding: 14px 16px 32px; }
+  .hero { grid-template-columns: minmax(0, 1fr) 240px; }
+  .detail-card { grid-template-columns: 1fr; }
+  .detail-actions { justify-content: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+  }
+}
+body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
+  animation: none !important; transition: none !important;
+}
+
+/* === 7.0+ AUDIT UPGRADE: Meny & Inköp (Portionsskalning + Inköpslista) + A4 Print === */
+.menu-scale-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 16px 20px; border-radius: 16px; background: #fff; border: 1px solid rgba(107, 45, 58, 0.14); margin-bottom: 16px; }
+.stepper-grp { display: inline-flex; align-items: center; gap: 8px; }
+.stepper-btn { min-width: 44px; min-height: 44px; border-radius: 999px; border: 1px solid rgba(107, 45, 58, 0.25); background: #faf5ef; color: #561f2b; font-weight: 800; font-size: 18px; cursor: pointer; }
+.shop-list { display: grid; gap: 8px; margin-top: 10px; }
+.shop-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: 12px; background: #fff; border: 1px solid rgba(107, 45, 58, 0.12); }
+.shop-row.bought { opacity: 0.58; text-decoration: line-through; }
+@media print {
+  .topbar, .mob-shell, .mob-nav, .modal-backdrop, .toast, button, .no-print { display: none !important; }
+  .desktop-shell { display: block !important; }
+  body { background: #fff !important; color: #111 !important; }
+  .view-panel { display: block !important; break-inside: avoid; margin-bottom: 18px; }
+  .timeline-card, .info-card, .selected-card, .menu-scale-bar, .shop-row { box-shadow: none !important; border: 1px solid #ccc !important; background: #fff !important; color: #111 !important; }
+}
+</style>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+</head>
+<body>
+<div id="storageBanner" class="storage-banner" role="alert">
+  <span id="storageBannerMsg">Kunde inte spara ändringar lokalt i webbläsaren (lagringsutrymme blockerat).</span>
+  <button id="btnDownloadBackup" class="btn-copy" type="button">Spara filkopia (JSON)</button>
+</div>
+
+<div class="desktop-shell" id="desktopShell">
+  <header class="topbar">
+    <div class="brand">Middagstakt.</div>
+    <nav class="nav-tabs" aria-label="Huvudmeny">
+      <button id="tabSchedule" class="nav-tab active" data-view="schedule" type="button">Körschema</button>
+      <button id="tabGuests" class="nav-tab" data-view="guests" type="button">Gäster</button>
+      <button id="tabSpeakers" class="nav-tab" data-view="speakers" type="button">Talare</button>
+      <button id="tabMusic" class="nav-tab" data-view="music" type="button">Musik</button>
+      <button id="tabMenu" class="nav-tab" data-view="menu" type="button">Meny &amp; Inköp</button>
+      <button id="tabStats" class="nav-tab" data-view="stats" type="button">Statistik</button>
+    </nav>
+    <div class="topbar-right">
+      <button id="btnLivePill" class="live-pill" type="button" title="Växla mellan pågående och pausad">
+        <span class="live-dot"></span><span id="livePillText">Middag pågår</span>
+      </button>
+      <button id="btnAlerts" class="icon-btn" type="button" aria-label="Aviseringar och krockar" title="Aviseringar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span id="alertBadge" class="alert-badge"></span>
+      </button>
+      <button id="btnSettings" class="icon-btn" type="button" aria-label="Inställningar" title="Inställningar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1 class="hero-title" id="heroCouple">Elin &amp; Hugo</h1>
+      <div class="hero-sub-row">
+        <span class="hero-line"></span>
+        <span class="hero-sub" id="heroSub">BRÖLLOPSMIDDAG</span>
+        <span class="hero-line right"></span>
+      </div>
+    </div>
+    <svg class="botanical-desktop" viewBox="0 0 420 175" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="copStem" x1="0" y1="0" x2="420" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C6845E"/><stop offset="55%" stop-color="#9A593B"/><stop offset="100%" stop-color="#763F28"/>
+    </linearGradient>
+    <linearGradient id="petalWarm" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FBF2EA"/><stop offset="100%" stop-color="#E7C9B6"/>
+    </linearGradient>
+  </defs>
+  <path d="M415 24 C355 48, 290 66, 215 74 C145 81, 78 96, 22 114" stroke="url(#copStem)" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M298 60 C272 34, 240 20, 206 16" stroke="url(#copStem)" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M225 73 C196 104, 162 128, 128 152" stroke="url(#copStem)" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M352 44 C332 76, 310 104, 286 128" stroke="url(#copStem)" stroke-width="1.3" stroke-linecap="round"/>
+  <g stroke="#9A593B" stroke-width="1.05" fill="#EBD2C1" fill-opacity="0.45">
+    <path d="M206 16 C188 4, 166 8, 152 20 C170 28, 192 26, 206 16 Z"/>
+    <path d="M180 18 L156 20" stroke-width="0.7" fill="none"/>
+    <path d="M242 26 C238 8, 220 2, 206 8 C216 22, 230 28, 242 26 Z"/>
+    <path d="M138 92 C110 74, 72 72, 46 86 C74 102, 112 104, 138 92 Z"/>
+    <path d="M118 90 L52 86" stroke-width="0.7" fill="none"/>
+    <path d="M98 104 C70 112, 40 128, 24 148 C54 144, 82 128, 98 104 Z"/>
+    <path d="M158 122 C142 138, 132 154, 130 168 C148 160, 160 144, 158 122 Z"/>
+    <path d="M322 86 C312 108, 314 132, 326 148 C340 132, 338 106, 322 86 Z"/>
+    <path d="M358 46 C378 36, 398 38, 412 52 C394 60, 372 58, 358 46 Z"/>
+    <path d="M286 112 C264 114, 246 126, 238 142 C258 142, 276 130, 286 112 Z"/>
+  </g>
+  <g transform="translate(185,78)" stroke="#8E4E33" stroke-width="1.05">
+    <path d="M0 0 C-10 -18, 10 -24, 16 -8 C8 -2, 4 0, 0 0 Z" fill="url(#petalWarm)"/>
+    <path d="M0 0 C14 -16, 28 -4, 16 10 C8 8, 4 4, 0 0 Z" fill="url(#petalWarm)"/>
+    <path d="M0 0 C18 8, 10 26, -6 18 C-4 10, -2 4, 0 0 Z" fill="url(#petalWarm)"/>
+    <path d="M0 0 C-8 20, -26 12, -18 -4 C-10 -2, -4 0, 0 0 Z" fill="url(#petalWarm)"/>
+    <path d="M0 0 C-22 -8, -14 -24, 2 -16 C2 -8, 1 -4, 0 0 Z" fill="url(#petalWarm)"/>
+    <circle cx="0" cy="0" r="4.5" fill="#C6845E" stroke="#6E3520" stroke-width="0.9"/>
+    <circle cx="-2" cy="-5" r="1.1" fill="#6E3520"/><circle cx="4" cy="-3" r="1.1" fill="#6E3520"/><circle cx="2" cy="4" r="1.1" fill="#6E3520"/>
+  </g>
+  <g transform="translate(274,46) scale(0.92)" stroke="#8E4E33" stroke-width="1.05">
+    <path d="M0 0 C-10 -18, 10 -24, 16 -8 C8 -2, 4 0, 0 0 Z" fill="url(#petalWarm)"/>
+    <path d="M0 0 C14 -16, 28 -4, 16 10 C8 8, 4 4, 0 0 Z" fill="url(#petalWarm)"/>
+    <path d="M0 0 C18 8, 10 26, -6 18 C-4 10, -2 4, 0 0 Z" fill="url(#petalWarm)"/>
+    <path d="M0 0 C-8 20, -26 12, -18 -4 C-10 -2, -4 0, 0 0 Z" fill="url(#petalWarm)"/>
+    <path d="M0 0 C-22 -8, -14 -24, 2 -16 C2 -8, 1 -4, 0 0 Z" fill="url(#petalWarm)"/>
+    <circle cx="0" cy="0" r="4.2" fill="#C6845E" stroke="#6E3520" stroke-width="0.9"/>
+  </g>
+  <g transform="translate(316,76) scale(0.76)" stroke="#8E4E33" stroke-width="1.1">
+    <path d="M0 0 C-10 -18, 10 -24, 16 -8 C8 -2, 4 0, 0 0 Z" fill="url(#petalWarm)"/>
+    <path d="M0 0 C14 -16, 28 -4, 16 10 C8 8, 4 4, 0 0 Z" fill="url(#petalWarm)"/>
+    <path d="M0 0 C18 8, 10 26, -6 18 C-4 10, -2 4, 0 0 Z" fill="url(#petalWarm)"/>
+    <path d="M0 0 C-8 20, -26 12, -18 -4 C-10 -2, -4 0, 0 0 Z" fill="url(#petalWarm)"/>
+    <circle cx="0" cy="0" r="3.8" fill="#C6845E"/>
+  </g>
+</svg>
+  </section>
+
+  <main id="view-schedule" class="view-panel active">
+    <div class="section-bar">
+      <div>
+        <h2 class="section-h2">Kvällens körschema</h2>
+        <div class="section-kicker">MIDDAG &nbsp;·&nbsp; TAL &nbsp;·&nbsp; MUSIK</div>
+      </div>
+      <div class="action-group">
+        <button id="btnUndoDesktop" class="btn-ghost" type="button" style="display:none">↶ Ångra</button>
+        <button id="btnAddItem" class="btn-ghost" type="button">+ Ny punkt</button>
+        <button id="btnShift10Desktop" class="btn-outline-copper" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Flytta 10 min
+        </button>
+      </div>
+    </div>
+
+    <div id="confirmStrip" class="confirm-strip" role="status">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <span class="confirm-badge">✓ Tid ändrad</span>
+        <span id="confirmMsg">Körschemat uppdaterat.</span>
+      </div>
+      <button id="btnUndoConfirm" class="btn-burgundy" type="button" style="min-height:36px;padding:6px 14px;font-size:13px;">↶ Ångra ändring</button>
+    </div>
+
+    <div id="conflictStrip" class="conflict-strip" role="alert">
+      <span id="conflictMsg"></span>
+      <button id="btnResolveUndo" class="btn-ghost" type="button" style="border-color:#E5A0A0;color:var(--danger);min-height:34px;padding:4px 12px;">↶ Ångra</button>
+    </div>
+
+    <div id="emptySchedule" class="empty-state">
+      <h3>Körschemat är tomt</h3>
+      <p>Lägg till din första programpunkt eller ladda bröllopsexemplet för att komma igång.</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button id="btnEmptyAdd" class="btn-burgundy" type="button">+ Lägg till punkt</button>
+        <button id="btnEmptyDemo" class="btn-outline-copper" type="button">Ladda exempelbröllop</button>
+      </div>
+    </div>
+
+    <div id="timelineCard" class="timeline-card">
+      <div class="timeline-grid" id="timelineGrid">
+        <div class="axis-spacer"></div>
+        <div class="axis-wrap" id="axisWrap"></div>
+
+        <div class="track-label">
+          <span class="track-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3v7"/></svg></span>
+          <span>Middag</span>
+        </div>
+        <div class="track-lane" id="lane-middag"></div>
+
+        <div class="track-label">
+          <span class="track-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></span>
+          <span>Tal</span>
+        </div>
+        <div class="track-lane" id="lane-tal"></div>
+
+        <div class="track-label">
+          <span class="track-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+          <span>Musik</span>
+        </div>
+        <div class="track-lane" id="lane-musik"></div>
+
+        <div class="now-overlay" id="nowOverlay">
+          <div class="now-pill" id="nowPill">19:42</div>
+          <div class="now-dot" id="nowDot"></div>
+          <div class="now-line" id="nowLine"></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="detail-card" id="detailCard" aria-label="Vald programpunkt">
+      <div>
+        <div class="detail-kicker" id="detailKicker">TAL · VALD PUNKT</div>
+        <h3 class="detail-title" id="detailTitle">Moa</h3>
+        <div class="detail-meta" id="detailMeta"></div>
+      </div>
+      <div class="detail-actions">
+        <button id="btnDetailLock" class="btn-ghost" type="button">🔓 Lås tid</button>
+        <button id="btnDetailShift" class="btn-outline-copper" type="button">Flytta +10 min</button>
+        <button id="btnDetailEdit" class="btn-ghost" type="button">Redigera</button>
+        <button id="btnDetailDelete" class="btn-ghost" type="button" style="color:var(--danger);border-color:#E5B8B8;">Ta bort</button>
+      </div>
+    </section>
+  </main>
+
+  <section id="view-guests" class="view-panel">
+    <div class="section-bar">
+      <div><h2 class="section-h2">Gästlista &amp; specialkost</h2><div class="section-kicker">BORDSPLACERING · ROLLER · ALLERGIER</div></div>
+      <button id="btnAddGuest" class="btn-burgundy" type="button">+ Lägg till gäst</button>
+    </div>
+    <div id="guestsGrid" class="cards-grid"></div>
+  </section>
+
+  <section id="view-speakers" class="view-panel">
+    <div class="section-bar"><div><h2 class="section-h2">Talordning</h2><div class="section-kicker">TOASTMASTER-ÖVERSIKT</div></div></div>
+    <div id="speakersGrid" class="cards-grid"></div>
+  </section>
+
+  <section id="view-music" class="view-panel">
+    <div class="section-bar"><div><h2 class="section-h2">Musik &amp; stämning</h2><div class="section-kicker">LJUDKÖER OCH LÅSTA TIDER</div></div></div>
+    <div id="musicGrid" class="cards-grid"></div>
+  </section>
+
+  <section id="view-menu" class="view-panel">
+    <div class="section-bar">
+      <div><h2 class="section-h2">Meny, portionsskalning &amp; inköpslista</h2><div class="section-kicker">AUTOMATISK SKALNING · ALLERGIÖVERSIKT · INHANDLING</div></div>
+      <button class="btn-outline-copper no-print" type="button" onclick="window.print()">🖨 Skriv ut A4</button>
+    </div>
+    <div class="menu-scale-bar">
+      <div>
+        <strong style="font-size:15px;">Antal portioner / gäster</strong>
+        <div id="midAllergyNote" style="font-size:13px;color:var(--muted);margin-top:2px;"></div>
+      </div>
+      <div class="stepper-grp">
+        <button id="btnPortionMinus" class="stepper-btn" type="button" aria-label="Minska portioner">−</button>
+        <strong id="portionCountVal" style="font-size:20px;min-width:58px;text-align:center;">40 st</strong>
+        <button id="btnPortionPlus" class="stepper-btn" type="button" aria-label="Öka portioner">+</button>
+      </div>
+    </div>
+    <div class="cards-grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;">
+      <div class="info-card">
+        <h3 style="margin-top:0;">Skalade mängder (meny)</h3>
+        <div id="scaledMenuRows" style="display:grid;gap:8px;margin-top:8px;"></div>
+      </div>
+      <div class="info-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <h3 style="margin:0;">Inköpslista</h3>
+          <span id="shopProgress" style="font-size:12.5px;color:var(--muted);font-weight:700;"></span>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px;" class="no-print">
+          <input id="newShopItem" type="text" placeholder="Lägg till vara (t.ex. Citroner 10 st)" style="flex:1;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid rgba(107,45,58,0.2);">
+          <button id="btnAddShopItem" class="btn-burgundy" type="button">Lägg till</button>
+        </div>
+        <div id="shoppingListBox" class="shop-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-stats" class="view-panel">
+    <div class="section-bar"><div><h2 class="section-h2">Kvällens balans &amp; statistik</h2><div class="section-kicker">TIDSFÖRDELNING · LÅSTA PUNKTER · KROCKAR</div></div></div>
+    <div id="statsRow" class="stat-row"></div>
+    <div id="statsBars" class="info-card"></div>
+  </section>
+</div>
+
+<div class="mobile-shell" id="mobileShell">
+  <div class="botanical-tl"><svg class="botanical-corner" viewBox="0 0 180 150" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path d="M10 140 C55 110, 102 82, 168 38" stroke="#C88B66" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/>
+  <path d="M68 102 C62 72, 72 44, 90 22" stroke="#C88B66" stroke-width="1.2" stroke-linecap="round" opacity="0.75"/>
+  <g stroke="#D9A37E" stroke-width="0.95" fill="#B56B45" fill-opacity="0.28">
+    <path d="M90 22 C74 14, 58 24, 54 40 C72 42, 86 34, 90 22 Z"/>
+    <path d="M116 74 C138 66, 158 76, 168 92 C148 96, 128 88, 116 74 Z"/>
+    <path d="M46 116 C32 96, 14 92, 4 104 C18 118, 34 122, 46 116 Z"/>
+  </g>
+  <g transform="translate(106,72) scale(0.85)" stroke="#E3B391" stroke-width="1">
+    <path d="M0 0 C-9 -16, 9 -20, 14 -7 C7 -2, 3 0, 0 0 Z" fill="#C88B66" fill-opacity="0.45"/>
+    <path d="M0 0 C12 -14, 24 -3, 14 9 C7 7, 3 3, 0 0 Z" fill="#C88B66" fill-opacity="0.45"/>
+    <path d="M0 0 C15 7, 9 22, -5 15 C-3 9, -2 3, 0 0 Z" fill="#C88B66" fill-opacity="0.45"/>
+    <path d="M0 0 C-7 17, -22 10, -15 -3 C-9 -2, -3 0, 0 0 Z" fill="#C88B66" fill-opacity="0.45"/>
+    <circle cx="0" cy="0" r="3.6" fill="#F2D1B8"/>
+  </g>
+  <g transform="translate(148,46) scale(0.62)" stroke="#E3B391" stroke-width="1">
+    <path d="M0 0 C-9 -16, 9 -20, 14 -7 C7 -2, 3 0, 0 0 Z" fill="#C88B66" fill-opacity="0.45"/>
+    <path d="M0 0 C12 -14, 24 -3, 14 9 C7 7, 3 3, 0 0 Z" fill="#C88B66" fill-opacity="0.45"/>
+    <path d="M0 0 C15 7, 9 22, -5 15 C-3 9, -2 3, 0 0 Z" fill="#C88B66" fill-opacity="0.45"/>
+    <circle cx="0" cy="0" r="3.2" fill="#F2D1B8"/>
+  </g>
+</svg></div>
+  <div class="botanical-br"><svg class="botanical-corner" viewBox="0 0 180 150" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path d="M10 140 C55 110, 102 82, 168 38" stroke="#C88B66" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/>
+  <path d="M68 102 C62 72, 72 44, 90 22" stroke="#C88B66" stroke-width="1.2" stroke-linecap="round" opacity="0.75"/>
+  <g stroke="#D9A37E" stroke-width="0.95" fill="#B56B45" fill-opacity="0.28">
+    <path d="M90 22 C74 14, 58 24, 54 40 C72 42, 86 34, 90 22 Z"/>
+    <path d="M116 74 C138 66, 158 76, 168 92 C148 96, 128 88, 116 74 Z"/>
+    <path d="M46 116 C32 96, 14 92, 4 104 C18 118, 34 122, 46 116 Z"/>
+  </g>
+  <g transform="translate(106,72) scale(0.85)" stroke="#E3B391" stroke-width="1">
+    <path d="M0 0 C-9 -16, 9 -20, 14 -7 C7 -2, 3 0, 0 0 Z" fill="#C88B66" fill-opacity="0.45"/>
+    <path d="M0 0 C12 -14, 24 -3, 14 9 C7 7, 3 3, 0 0 Z" fill="#C88B66" fill-opacity="0.45"/>
+    <path d="M0 0 C15 7, 9 22, -5 15 C-3 9, -2 3, 0 0 Z" fill="#C88B66" fill-opacity="0.45"/>
+    <path d="M0 0 C-7 17, -22 10, -15 -3 C-9 -2, -3 0, 0 0 Z" fill="#C88B66" fill-opacity="0.45"/>
+    <circle cx="0" cy="0" r="3.6" fill="#F2D1B8"/>
+  </g>
+  <g transform="translate(148,46) scale(0.62)" stroke="#E3B391" stroke-width="1">
+    <path d="M0 0 C-9 -16, 9 -20, 14 -7 C7 -2, 3 0, 0 0 Z" fill="#C88B66" fill-opacity="0.45"/>
+    <path d="M0 0 C12 -14, 24 -3, 14 9 C7 7, 3 3, 0 0 Z" fill="#C88B66" fill-opacity="0.45"/>
+    <path d="M0 0 C15 7, 9 22, -5 15 C-3 9, -2 3, 0 0 Z" fill="#C88B66" fill-opacity="0.45"/>
+    <circle cx="0" cy="0" r="3.2" fill="#F2D1B8"/>
+  </g>
+</svg></div>
+  <header class="m-topbar">
+    <div class="m-brand">Middagstakt.</div>
+    <button id="btnMobileMenu" class="m-menu-btn" type="button" aria-label="Meny och inställningar">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </header>
+
+  <section id="mViewStage" class="m-stage">
+    <div class="m-status"><span class="live-dot" id="mLiveDot"></span><span id="mStatusText">MIDDAG PÅGÅR</span></div>
+    <div class="m-couple" id="mCouple">Elin &amp; Hugo</div>
+    <div class="m-rings" aria-hidden="true">
+      <svg width="28" height="16" viewBox="0 0 28 16" fill="none" stroke="#E2AC89" stroke-width="1.3"><circle cx="10" cy="8" r="5.5"/><circle cx="18" cy="8" r="5.5"/></svg>
+    </div>
+    <div class="m-kicker">NÄSTA TAL</div>
+    <h1 class="m-speaker" id="mSpeaker">Moa</h1>
+    <div class="m-time-row">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E2AC89" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span id="mTime">19:50</span>
+    </div>
+    <div class="m-cd-pill" id="mCountdownPill"><span class="m-cd-ring"></span><span id="mCountdown">Om 8 min</span></div>
+    <div class="m-confirm-badge" id="mConfirmBadge">✓ Tid ändrad</div>
+    <div class="m-actions">
+      <button id="mBtnUndo" class="m-btn-undo" type="button">↶ Ångra</button>
+      <button id="mBtnStart" class="m-btn-ivory" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        <span id="mBtnStartText">Starta tal</span>
+      </button>
+      <button id="mBtnShift10" class="btn-copper-grad" type="button" style="width:100%;">Flytta 10 min</button>
+      <div class="m-btn-row">
+        <button id="mBtnPause" class="m-btn-sec" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+          <span id="mBtnPauseText">Pausa</span>
+        </button>
+        <button id="mBtnNext" class="m-btn-sec" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"/><rect x="17" y="4" width="2.5" height="16" rx="1"/></svg>
+          <span>Nästa</span>
+        </button>
+      </div>
+      <div id="mUpNext" style="margin-top:14px;font-size:12.5px;color:rgba(243,222,201,0.75);letter-spacing:0.06em;"></div>
+    </div>
+  </section>
+
+  <section id="mViewSchedule" class="m-subview">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h2 style="font-family:var(--serif);margin:0;font-size:24px;color:#FFF7EE;">Körschema</h2>
+      <button id="mBtnAdd" class="btn-copper-grad" type="button" style="min-height:42px;padding:8px 14px;font-size:13.5px;">+ Ny punkt</button>
+    </div>
+    <div id="mScheduleList"></div>
+  </section>
+
+  <section id="mViewGuests" class="m-subview">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h2 style="font-family:var(--serif);margin:0;font-size:24px;color:#FFF7EE;">Gäster</h2>
+      <button id="mBtnAddGuest" class="btn-copper-grad" type="button" style="min-height:42px;padding:8px 14px;font-size:13.5px;">+ Gäst</button>
+    </div>
+    <div id="mGuestsList"></div>
+  </section>
+
+  <nav class="m-bottom-nav" aria-label="Mobilmeny">
+    <button class="m-nav-btn active" data-mview="stage" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+      <span>Kväll</span>
+    </button>
+    <button class="m-nav-btn" data-mview="schedule" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+      <span>Schema</span>
+    </button>
+    <button class="m-nav-btn" data-mview="guests" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>Gäster</span>
+    </button>
+    <button class="m-nav-btn" id="mNavSettings" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9"/></svg>
+      <span>Mer</span>
+    </button>
+  </nav>
+</div>
+
+<div id="rippleModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rippleTitle">
+  <div class="sheet-card">
+    <div class="sheet-handle"></div>
+    <h2 class="sheet-title" id="rippleTitle">Ny starttid</h2>
+    <div class="ripple-hero" id="rippleHero">19:50 &rarr; 20:00</div>
+    <div class="ripple-list" id="rippleList"></div>
+    <div class="ripple-conflict" id="rippleConflict" style="display:none"></div>
+    <div class="sheet-actions">
+      <button id="btnRippleApprove" class="btn-burgundy" type="button">Godkänn</button>
+      <button id="btnRippleCancel" class="btn-ghost" type="button">Avbryt</button>
+    </div>
+  </div>
+</div>
+
+<div id="itemModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle">
+  <div class="sheet-card">
+    <div class="sheet-handle"></div>
+    <h2 class="sheet-title" id="itemModalTitle">Redigera punkt</h2>
+    <div class="form-grid">
+      <div class="field"><label for="fTitle">Titel</label><input id="fTitle" type="text" placeholder="T.ex. Moa"></div>
+      <div class="field"><label for="fTrack">Spår</label><select id="fTrack"><option value="middag">Middag</option><option value="tal">Tal</option><option value="musik">Musik</option></select></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field"><label for="fStart">Starttid (HH:MM)</label><input id="fStart" type="text" placeholder="19:50"></div>
+        <div class="field"><label for="fDur">Längd (min)</label><input id="fDur" type="number" min="1" max="360" value="15"></div>
+      </div>
+      <div class="field"><label for="fOwner">Ansvarig</label><input id="fOwner" type="text" placeholder="Toastmaster"></div>
+      <div class="field"><label for="fNotes">Anteckning</label><textarea id="fNotes" rows="2"></textarea></div>
+      <label class="toggle-row" style="border:none;"><span style="font-weight:600;font-size:14px;">Lås starttid (flyttas inte av följdeffekter)</span><input id="fLocked" type="checkbox"></label>
+      <div id="itemFormError" class="form-error"></div>
+    </div>
+    <div class="sheet-actions">
+      <button id="btnItemSave" class="btn-burgundy" type="button">Spara punkt</button>
+      <button id="btnItemCancel" class="btn-ghost" type="button">Avbryt</button>
+    </div>
+  </div>
+</div>
+
+<div id="guestModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="guestModalTitle">
+  <div class="sheet-card">
+    <div class="sheet-handle"></div>
+    <h2 class="sheet-title" id="guestModalTitle">Lägg till gäst</h2>
+    <div class="form-grid">
+      <div class="field"><label for="gName">Namn</label><input id="gName" type="text" placeholder="Anna Lind"></div>
+      <div class="field"><label for="gTable">Bord</label><input id="gTable" type="text" placeholder="Bord 4"></div>
+      <div class="field"><label for="gRole">Roll</label><input id="gRole" type="text" placeholder="Gäst / Talare"></div>
+      <div class="field"><label for="gDiet">Specialkost</label><input id="gDiet" type="text" placeholder="Ingen / Glutenfri"></div>
+      <div id="guestFormError" class="form-error"></div>
+    </div>
+    <div class="sheet-actions">
+      <button id="btnGuestSave" class="btn-burgundy" type="button">Spara gäst</button>
+      <button id="btnGuestCancel" class="btn-ghost" type="button">Avbryt</button>
+    </div>
+  </div>
+</div>
+
+<div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="sheet-card">
+    <div class="sheet-handle"></div>
+    <h2 class="sheet-title" id="settingsTitle">Inställningar &amp; Data</h2>
+    <div class="form-grid">
+      <div class="field"><label for="sCouple">Festens rubrik</label><input id="sCouple" type="text"></div>
+      <div class="field"><label for="sSub">Underrubrik</label><input id="sSub" type="text"></div>
+      <div class="field"><label for="sClock">Aktuell klocktid (HH:MM)</label><input id="sClock" type="text"></div>
+      <label class="toggle-row"><span>Varmt levande-ljus-sken i kvällsläge</span><input id="sCandle" type="checkbox"></label>
+      <label class="toggle-row"><span>Haptisk återkoppling (mobil)</span><input id="sHaptics" type="checkbox"></label>
+      <label class="toggle-row"><span>Reducerad rörelse</span><input id="sReduced" type="checkbox"></label>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
+      <button id="btnExportJson" class="btn-outline-copper" type="button" style="justify-content:center;">Exportera JSON</button>
+      <button id="btnMidPrintA4" class="btn-outline-copper" type="button" style="justify-content:center;" onclick="window.print()">🖨 Skriv ut körschema &amp; inköp (A4)</button>
+      <button id="btnImportTrigger" class="btn-outline-copper" type="button" style="justify-content:center;">Importera JSON</button>
+      <button id="btnLoadDemo" class="btn-ghost" type="button" style="justify-content:center;">Återställ demo</button>
+      <button id="btnClearAll" class="btn-ghost" type="button" style="justify-content:center;color:var(--danger);border-color:#E5B8B8;">Töm körschema</button>
+    </div>
+    <input id="fileImport" type="file" accept=".json,application/json" style="display:none">
+    <div id="settingsStatus" style="font-size:13px;color:var(--emerald);font-weight:600;text-align:center;min-height:18px;margin-bottom:8px;"></div>
+    <div class="sheet-actions">
+      <button id="btnSettingsSave" class="btn-burgundy" type="button">Spara &amp; stäng</button>
+      <button id="btnSettingsClose" class="btn-ghost" type="button">Stäng</button>
+    </div>
+  </div>
+</div>
+
+<div id="alertsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="alertsTitle">
+  <div class="sheet-card">
+    <div class="sheet-handle"></div>
+    <h2 class="sheet-title" id="alertsTitle">Status &amp; aviseringar</h2>
+    <div id="alertsBody" style="margin:14px 0 18px;font-size:14.5px;color:var(--ink);"></div>
+    <div class="sheet-actions">
+      <button id="btnAlertsClose" class="btn-burgundy" type="button">Stäng</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var STORAGE_KEY = "middagstakt_7_0_state";
+  var DEFAULT_DATA = {"version":"7.0","couple":"Elin & Hugo","subtitle":"BRÖLLOPSMIDDAG","clockTime":"19:42","paused":false,"activeItemId":"tal-moa","selectedId":"tal-moa","settings":{"haptics":true,"candlelight":true,"reducedMotion":false},"items":[{"id":"mid-1","track":"middag","title":"Middag","start":"18:30","duration":75,"locked":true,"owner":"Köket","notes":"Förrätt & varmrätt serveras vid borden."},{"id":"tal-moa","track":"tal","title":"Moa","start":"19:50","duration":15,"locked":false,"owner":"Toastmaster","notes":"Brudens syster håller välkomsttal."},{"id":"tal-hugo","track":"tal","title":"Hugo","start":"20:15","duration":15,"locked":false,"owner":"Toastmaster","notes":"Brudgummens tacktal till familj och vänner."},{"id":"tal-elin","track":"tal","title":"Elin","start":"20:40","duration":15,"locked":false,"owner":"Toastmaster","notes":"Brudens tal och gemensam skål."},{"id":"mus-1","track":"musik","title":"Middagsmusik","start":"18:30","duration":80,"locked":false,"owner":"DJ / Akustiskt","notes":"Mjuk akustisk bakgrundsmusik under middagen."},{"id":"mus-2","track":"musik","title":"Dansmusik","start":"20:55","duration":65,"locked":true,"owner":"Livebandet","notes":"Låst starttid med livebandet i stora salen."}],"guests":[{"id":"g1","name":"Moa Lindqvist","table":"Honnör","role":"Talare","diet":"Ingen"},{"id":"g2","name":"Anders Berg","table":"Bord 2","role":"Gäst","diet":"Glutenfri"},{"id":"g3","name":"Sara Ek","table":"Bord 3","role":"Gäst","diet":"Nötallergi"},{"id":"g4","name":"Viktor Holm","table":"Bord 1","role":"Toastmaster","diet":"Vegetarisk"}]};
+  var AXIS_START = 18 * 60 + 30;
+  var AXIS_END = 22 * 60;
+  var AXIS_SPAN = AXIS_END - AXIS_START;
+
+  var state = null;
+  var undoStack = [];
+  var pendingShift = null;
+  var editingItemId = null;
+  var lastActionTs = 0;
+  var speechTimerRunning = false;
+  var speechSeconds = 0;
+  var speechInterval = null;
+  var lastConfirmText = "";
+
+  function deepClone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  function toMin(hhmm) {
+    if (typeof hhmm !== "string") return null;
+    var m = /^(\d{1,2}):(\d{2})$/.exec(hhmm.trim());
+    if (!m) return null;
+    var h = parseInt(m[1], 10), min = parseInt(m[2], 10);
+    if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+    return h * 60 + min;
+  }
+
+  function fromMin(total) {
+    var clamped = ((total % 1440) + 1440) % 1440;
+    var h = Math.floor(clamped / 60);
+    var m = clamped % 60;
+    return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+  }
+
+  function esc(str) {
+    return String(str).replace(/[&<>"']/g, function(s) {
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[s];
+    });
+  }
+
+  function haptic(ms) {
+    try {
+      if (state && state.settings && state.settings.haptics && navigator.vibrate) navigator.vibrate(ms || 12);
+    } catch (_) {}
+  }
+
+  function guardDoubleTap() {
+    var now = Date.now();
+    if (now - lastActionTs < 240) return false;
+    lastActionTs = now;
+    return true;
+  }
+
+  function migratePayload(raw) {
+    var src = deepClone(raw || {});
+    var itemsRaw = Array.isArray(src.items) ? src.items : (Array.isArray(src.moments) ? src.moments : (Array.isArray(src.schedule) ? src.schedule : []));
+    var trackMap = { servering: "middag", mat: "middag", middag: "middag", tal: "tal", talare: "tal", musik: "musik", ljud: "musik" };
+    var items = itemsRaw.map(function(it, idx) {
+      var tr = trackMap[String(it.track || it.kategori || it.type || "tal").toLowerCase()] || "tal";
+      var rawStart = it.start || it.tid || it.startTime;
+      var start = toMin(rawStart) !== null ? rawStart : "19:00";
+      var dur = Math.max(5, Math.min(300, parseInt(it.duration || it.langd || it.minutes || 15, 10) || 15));
+      return {
+        id: String(it.id || ("imp-" + idx)),
+        track: tr,
+        title: String(it.title || it.namn || it.name || ("Punkt " + (idx + 1))),
+        start: start,
+        duration: dur,
+        locked: Boolean(it.locked || it.last),
+        owner: String(it.owner || it.ansvarig || "Värd"),
+        notes: String(it.notes || it.anteckning || "")
+      };
+    });
+    var guestsRaw = Array.isArray(src.guests) ? src.guests : (Array.isArray(src.gaster) ? src.gaster : []);
+    var guests = guestsRaw.map(function(g, idx) {
+      return {
+        id: String(g.id || ("g-" + idx)),
+        name: String(g.name || g.namn || ("Gäst " + (idx + 1))),
+        table: String(g.table || g.bord || "Bord 1"),
+        role: String(g.role || g.roll || "Gäst"),
+        diet: String(g.diet || g.kost || "Ingen")
+      };
+    });
+    var firstSpeech = items.find(function(i) { return i.track === "tal"; }) || items[0];
+    var sObj = src.settings || {};
+    return {
+      version: "7.0",
+      couple: String(src.couple || src.eventTitle || src.rubrik || DEFAULT_DATA.couple),
+      subtitle: String(src.subtitle || src.underrubrik || DEFAULT_DATA.subtitle),
+      clockTime: toMin(src.clockTime || src.clock) !== null ? (src.clockTime || src.clock) : "19:42",
+      paused: Boolean(src.paused),
+      activeItemId: (src.activeItemId && items.some(function(i) { return i.id === src.activeItemId; })) ? src.activeItemId : (firstSpeech ? firstSpeech.id : null),
+      selectedId: (src.selectedId && items.some(function(i) { return i.id === src.selectedId; })) ? src.selectedId : (firstSpeech ? firstSpeech.id : null),
+      settings: {
+        haptics: sObj.haptics !== undefined ? Boolean(sObj.haptics) : true,
+        candlelight: sObj.candlelight !== undefined ? Boolean(sObj.candlelight) : true,
+        reducedMotion: Boolean(sObj.reducedMotion)
+      },
+      items: items,
+      guests: guests
+    };
+  }
+  window.__middagstaktMigrate = migratePayload;
+
+  function showStorageBanner() {
+    document.getElementById("storageBanner").classList.add("visible");
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) { state = migratePayload(JSON.parse(raw)); return; }
+    } catch (_) { showStorageBanner(); }
+    state = deepClone(DEFAULT_DATA);
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      document.getElementById("storageBanner").classList.remove("visible");
+    } catch (_) { showStorageBanner(); }
+  }
+
+  function findConflicts(items) {
+    var conflicts = [];
+    for (var i = 0; i < items.length; i++) {
+      var a = items[i], a0 = toMin(a.start), a1 = a0 + a.duration;
+      for (var j = i + 1; j < items.length; j++) {
+        var b = items[j], b0 = toMin(b.start), b1 = b0 + b.duration;
+        var sameTrack = a.track === b.track;
+        var speechVsLockedMusic = ((a.track === "tal" && b.track === "musik" && b.locked) || (b.track === "tal" && a.track === "musik" && a.locked));
+        if ((sameTrack || speechVsLockedMusic) && a0 < b1 && b0 < a1) {
+          conflicts.push({
+            aId: a.id, bId: b.id,
+            text: a.title + " (" + a.start + "–" + fromMin(a1) + ") överlappar " + b.title + " (" + b.start + "–" + fromMin(b1) + ")"
+          });
+        }
+      }
+    }
+    return conflicts;
+  }
+
+  function computeShiftPreview(targetId, deltaMin) {
+    var target = state.items.find(function(i) { return i.id === targetId; });
+    if (!target) return null;
+    var baseStart = toMin(target.start);
+    var nextItems = deepClone(state.items);
+    var changes = [], preservedLocked = [];
+
+    nextItems.forEach(function(it) {
+      var s = toMin(it.start);
+      if (it.id === target.id) {
+        var ns = fromMin(s + deltaMin);
+        changes.push({ id: it.id, title: it.title, from: it.start, to: ns, primary: true });
+        it.start = ns;
+      } else if (it.track === target.track && s >= baseStart) {
+        if (it.locked) {
+          preservedLocked.push({ id: it.id, title: it.title, start: it.start });
+        } else {
+          var ns2 = fromMin(s + deltaMin);
+          changes.push({ id: it.id, title: it.title, from: it.start, to: ns2, primary: false });
+          it.start = ns2;
+        }
+      } else if (it.locked) {
+        preservedLocked.push({ id: it.id, title: it.title, start: it.start });
+      }
+    });
+
+    return { target: target, deltaMin: deltaMin, nextItems: nextItems, changes: changes, preservedLocked: preservedLocked, conflicts: findConflicts(nextItems) };
+  }
+
+  function openRipplePreview(targetId, deltaMin) {
+    if (!guardDoubleTap()) return;
+    var id = targetId || state.selectedId || state.activeItemId || (state.items[0] && state.items[0].id);
+    if (!id) return;
+    var preview = computeShiftPreview(id, deltaMin || 10);
+    if (!preview) return;
+    pendingShift = preview;
+    haptic(10);
+
+    var primary = preview.changes[0];
+    document.getElementById("rippleTitle").textContent = "Flytta " + primary.title + " (+" + (deltaMin || 10) + " min)";
+    document.getElementById("rippleHero").innerHTML = primary.from + " &rarr; " + primary.to;
+
+    var listEl = document.getElementById("rippleList");
+    listEl.innerHTML = "";
+    preview.changes.forEach(function(c) {
+      var row = document.createElement("div");
+      row.className = "ripple-row";
+      row.innerHTML = '<span><strong>' + esc(c.title) + '</strong> <span class="tag">' + (c.primary ? "Ny starttid" : "Följdeffekt") + '</span></span><span>' + c.from + ' &rarr; <strong>' + c.to + '</strong></span>';
+      listEl.appendChild(row);
+    });
+    preview.preservedLocked.forEach(function(l) {
+      var row = document.createElement("div");
+      row.className = "ripple-row locked";
+      row.innerHTML = '<span style="display:inline-flex;align-items:center;gap:5px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> ' + esc(l.title) + ' <span class="tag">Låst · bevarad</span></span><span>' + l.start + '</span>';
+      listEl.appendChild(row);
+    });
+
+    var confEl = document.getElementById("rippleConflict");
+    if (preview.conflicts.length > 0) {
+      confEl.style.display = "block";
+      confEl.textContent = "⚠ Krock flaggad: " + preview.conflicts.map(function(c) { return c.text; }).join(" · ");
+    } else {
+      confEl.style.display = "none";
+    }
+    document.getElementById("rippleModal").classList.add("open");
+  }
+
+  function approveRipple() {
+    if (!guardDoubleTap() || !pendingShift) return;
+    undoStack.push(deepClone(state));
+    state.items = pendingShift.nextItems;
+    var primary = pendingShift.changes[0];
+    lastConfirmText = primary.title + " flyttad till " + primary.to + " (" + (pendingShift.changes.length - 1) + " följdeffekter, " + pendingShift.preservedLocked.length + " låsta bevarade).";
+    pendingShift = null;
+    document.getElementById("rippleModal").classList.remove("open");
+    haptic(20);
+    saveState();
+    render();
+  }
+
+  function performUndo() {
+    if (!guardDoubleTap() || undoStack.length === 0) return;
+    state = undoStack.pop();
+    lastConfirmText = "";
+    haptic(14);
+    saveState();
+    render();
+  }
+
+  function renderTimeline() {
+    var emptyEl = document.getElementById("emptySchedule");
+    var tlCard = document.getElementById("timelineCard");
+    var detCard = document.getElementById("detailCard");
+    if (!state.items.length) {
+      emptyEl.classList.add("visible");
+      tlCard.style.display = "none";
+      detCard.style.display = "none";
+      return;
+    }
+    emptyEl.classList.remove("visible");
+    tlCard.style.display = "block";
+    detCard.style.display = "grid";
+
+    var axisWrap = document.getElementById("axisWrap");
+    axisWrap.innerHTML = "";
+    for (var t = AXIS_START; t <= AXIS_END; t += 30) {
+      var pct = ((t - AXIS_START) / AXIS_SPAN) * 100;
+      var tick = document.createElement("div");
+      tick.className = "axis-tick";
+      tick.style.left = pct + "%";
+      tick.textContent = fromMin(t);
+      axisWrap.appendChild(tick);
+    }
+
+    var nowM = toMin(state.clockTime);
+    if (nowM === null) nowM = 19 * 60 + 42;
+    var nowPct = Math.max(0, Math.min(100, ((nowM - AXIS_START) / AXIS_SPAN) * 100));
+    document.getElementById("nowPill").style.left = nowPct + "%";
+    document.getElementById("nowPill").textContent = state.clockTime;
+    document.getElementById("nowDot").style.left = nowPct + "%";
+    document.getElementById("nowLine").style.left = nowPct + "%";
+
+    var conflicts = findConflicts(state.items);
+    var conflictIds = {};
+    conflicts.forEach(function(c) { conflictIds[c.aId] = true; conflictIds[c.bId] = true; });
+
+    var confStrip = document.getElementById("conflictStrip");
+    var alertBadge = document.getElementById("alertBadge");
+    if (conflicts.length) {
+      confStrip.classList.add("visible");
+      document.getElementById("conflictMsg").textContent = "⚠ " + conflicts.map(function(c) { return c.text; }).join(" · ");
+      alertBadge.classList.add("visible");
+    } else {
+      confStrip.classList.remove("visible");
+      alertBadge.classList.remove("visible");
+    }
+
+    ["middag", "tal", "musik"].forEach(function(tr) {
+      var lane = document.getElementById("lane-" + tr);
+      lane.innerHTML = "";
+      state.items.filter(function(i) { return i.track === tr; }).forEach(function(it) {
+        var s = toMin(it.start);
+        var leftPct = Math.max(0, Math.min(96, ((s - AXIS_START) / AXIS_SPAN) * 100));
+        var widthPct = Math.max(7, Math.min(100 - leftPct, (it.duration / AXIS_SPAN) * 100));
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tl-item" + (it.id === state.selectedId ? " selected" : "") + (conflictIds[it.id] ? " conflict" : "");
+        btn.style.left = leftPct + "%";
+        btn.style.width = widthPct + "%";
+        btn.dataset.id = it.id;
+        var lockSvg = it.locked ? '<svg class="lock-mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>' : "";
+        btn.innerHTML = '<span class="tl-title">' + lockSvg + '<span>' + esc(it.title) + '</span></span><span class="tl-time">' + it.start + '–' + fromMin(s + it.duration) + '</span>';
+        btn.addEventListener("click", function() {
+          state.selectedId = it.id;
+          if (it.track === "tal") state.activeItemId = it.id;
+          saveState();
+          render();
+        });
+        lane.appendChild(btn);
+      });
+    });
+
+    var sel = state.items.find(function(i) { return i.id === state.selectedId; }) || state.items[0];
+    if (sel) {
+      state.selectedId = sel.id;
+      var s0 = toMin(sel.start);
+      document.getElementById("detailKicker").textContent = sel.track.toUpperCase() + " · VALD PUNKT";
+      document.getElementById("detailTitle").textContent = sel.title;
+      document.getElementById("detailMeta").innerHTML =
+        '<span class="detail-chip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg> ' + sel.start + ' – ' + fromMin(s0 + sel.duration) + ' (' + sel.duration + ' min)</span>' +
+        '<span class="detail-chip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> ' + esc(sel.owner) + '</span>' +
+        '<span class="detail-chip">' + (sel.locked ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Låst tid' : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg> Flexibel') + '</span>' +
+        (sel.notes ? '<span style="width:100%;margin-top:4px;">' + esc(sel.notes) + '</span>' : '');
+      document.getElementById("btnDetailLock").innerHTML = sel.locked ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Lås upp' : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg> Lås tid';
+    }
+  }
+
+  function ensureMenuData() {
+    if (!Number.isFinite(state.portions) || state.portions < 2) state.portions = 40;
+    if (!Array.isArray(state.shopping) || !state.shopping.length) {
+      state.shopping = [
+        { id: "sh1", name: "Kalvytterfilé / huvudrättsprotein", basePer10: 1.8, unit: "kg", cat: "Kyl", bought: false },
+        { id: "sh2", name: "Färskpotatis & primörer", basePer10: 2.2, unit: "kg", cat: "Grönt", bought: false },
+        { id: "sh3", name: "Västerbottenpaj / förrätt", basePer10: 10, unit: "port", cat: "Kyl", bought: false },
+        { id: "sh4", name: "Mousserande välkomstdrink", basePer10: 2.0, unit: "fl", cat: "Dryck", bought: false },
+        { id: "sh5", name: "Alkoholfritt mousserande", basePer10: 1.0, unit: "fl", cat: "Dryck", bought: false },
+        { id: "sh6", name: "Kaffe & te till tårta", basePer10: 0.25, unit: "kg", cat: "Skafferi", bought: false }
+      ];
+    }
+  }
+
+  function renderMenuAndShopping() {
+    ensureMenuData();
+    var p = state.portions;
+    var pEl = document.getElementById("portionCountVal");
+    if (pEl) pEl.textContent = p + " st";
+    var special = state.guests.filter(function(g) { return g.diet && g.diet.toLowerCase() !== "ingen" && g.diet !== "—"; });
+    var aEl = document.getElementById("midAllergyNote");
+    if (aEl) aEl.textContent = special.length ? ("Specialkost registrerad: " + special.map(function(g) { return g.name + " (" + g.diet + ")"; }).join(", ")) : "Ingen specialkost registrerad i gästlistan ännu.";
+    var sRows = document.getElementById("scaledMenuRows");
+    if (sRows) {
+      var scale = p / 10;
+      sRows.innerHTML = state.shopping.filter(function(x) { return x.basePer10; }).map(function(item) {
+        var qty = Math.round(item.basePer10 * scale * 10) / 10;
+        return '<div style="display:flex;justify-content:space-between;padding:8px 10px;border-radius:10px;background:#faf5ef;"><span>' + esc(item.name) + '</span><strong>' + qty + ' ' + esc(item.unit) + '</strong></div>';
+      }).join("");
+    }
+    var box = document.getElementById("shoppingListBox");
+    var prog = document.getElementById("shopProgress");
+    var doneCount = state.shopping.filter(function(x) { return x.bought; }).length;
+    if (prog) prog.textContent = doneCount + " / " + state.shopping.length + " inhandlade";
+    if (box) {
+      var scale2 = p / 10;
+      box.innerHTML = state.shopping.map(function(item) {
+        var qtyLabel = item.basePer10 ? (" · " + (Math.round(item.basePer10 * scale2 * 10) / 10) + " " + item.unit) : "";
+        return '<label class="shop-row ' + (item.bought ? "bought" : "") + '" style="cursor:pointer;">' +
+          '<span style="display:flex;align-items:center;gap:10px;"><input type="checkbox" data-shop-id="' + esc(item.id) + '" ' + (item.bought ? "checked" : "") + ' style="width:20px;height:20px;">' +
+          '<span><strong>' + esc(item.name) + '</strong>' + esc(qtyLabel) + '</span></span>' +
+          '<span style="font-size:12px;color:var(--muted);">' + esc(item.cat || "Övrigt") + '</span></label>';
+      }).join("");
+      box.querySelectorAll("input[data-shop-id]").forEach(function(cb) {
+        cb.addEventListener("change", function() {
+          var found = state.shopping.find(function(x) { return x.id === cb.dataset.shopId; });
+          if (found) { found.bought = cb.checked; saveState(); renderMenuAndShopping(); }
+        });
+      });
+    }
+  }
+
+  function renderSecondaryViews() {
+    renderMenuAndShopping();
+    document.getElementById("guestsGrid").innerHTML = state.guests.map(function(g) {
+      return '<div class="info-card"><h3>' + esc(g.name) + '</h3><p><strong>' + esc(g.table) + '</strong> · ' + esc(g.role) + '</p><p>Specialkost: <strong>' + esc(g.diet) + '</strong></p></div>';
+    }).join("") || '<div class="info-card"><p>Inga gäster tillagda ännu.</p></div>';
+
+    var speeches = state.items.filter(function(i) { return i.track === "tal"; }).sort(function(a,b) { return toMin(a.start) - toMin(b.start); });
+    document.getElementById("speakersGrid").innerHTML = speeches.map(function(it, idx) {
+      return '<div class="info-card"><h3>' + (idx + 1) + '. ' + esc(it.title) + '</h3><p><strong>' + it.start + ' – ' + fromMin(toMin(it.start) + it.duration) + '</strong> (' + it.duration + ' min)</p><p>' + esc(it.notes || "Talare under middagen.") + '</p><div style="margin-top:10px;"><button class="btn-outline-copper" type="button" style="min-height:36px;padding:6px 12px;font-size:12.5px;" onclick="window.__midShift(\'' + it.id + '\')">Flytta +10 min</button></div></div>';
+    }).join("") || '<div class="info-card"><p>Inga tal i körschemat.</p></div>';
+
+    var music = state.items.filter(function(i) { return i.track === "musik"; }).sort(function(a,b) { return toMin(a.start) - toMin(b.start); });
+    document.getElementById("musicGrid").innerHTML = music.map(function(it) {
+      return '<div class="info-card"><h3>' + esc(it.title) + '</h3><p><strong>' + it.start + ' – ' + fromMin(toMin(it.start) + it.duration) + '</strong> · ' + (it.locked ? "🔒 Låst" : "🔓 Flexibel") + '</p><p>' + esc(it.owner) + ' — ' + esc(it.notes) + '</p></div>';
+    }).join("") || '<div class="info-card"><p>Inga musikpunkter i körschemat.</p></div>';
+
+    var conflicts = findConflicts(state.items);
+    var totMin = state.items.reduce(function(a,b) { return a + b.duration; }, 0);
+    var talMin = speeches.reduce(function(a,b) { return a + b.duration; }, 0);
+    var lockedCount = state.items.filter(function(i) { return i.locked; }).length;
+    document.getElementById("statsRow").innerHTML =
+      '<div class="stat-box"><div class="stat-val">' + state.items.length + '</div><div class="stat-lbl">Programpunkter</div></div>' +
+      '<div class="stat-box"><div class="stat-val">' + talMin + ' min</div><div class="stat-lbl">Total taltid</div></div>' +
+      '<div class="stat-box"><div class="stat-val">' + lockedCount + '</div><div class="stat-lbl">Låsta tider</div></div>' +
+      '<div class="stat-box"><div class="stat-val" style="color:' + (conflicts.length ? "var(--danger)" : "var(--emerald)") + '">' + conflicts.length + '</div><div class="stat-lbl">Aktiva krockar</div></div>';
+
+    var barsHtml = '<h3 style="margin-bottom:12px;">Tidsfördelning per spår</h3>';
+    ["middag", "tal", "musik"].forEach(function(tr) {
+      var mins = state.items.filter(function(i) { return i.track === tr; }).reduce(function(a,b) { return a + b.duration; }, 0);
+      var pct = totMin ? Math.round((mins / totMin) * 100) : 0;
+      barsHtml += '<div style="margin-bottom:10px;"><div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:4px;"><strong style="text-transform:capitalize;">' + tr + '</strong><span>' + mins + ' min</span></div><div style="height:10px;background:var(--ivory-soft);border-radius:999px;overflow:hidden;"><div style="height:100%;width:' + pct + '%;background:linear-gradient(90deg,var(--burgundy),var(--copper));border-radius:999px;"></div></div></div>';
+    });
+    document.getElementById("statsBars").innerHTML = barsHtml;
+  }
+
+  function renderMobile() {
+    var mShell = document.getElementById("mobileShell");
+    mShell.classList.toggle("no-candlelight", !state.settings.candlelight);
+    document.getElementById("mCouple").textContent = state.couple;
+    document.getElementById("mStatusText").textContent = state.paused ? "PAUSAD" : "MIDDAG PÅGÅR";
+    document.getElementById("mBtnPauseText").textContent = state.paused ? "Återuppta" : "Pausa";
+
+    var speeches = state.items.filter(function(i) { return i.track === "tal"; }).sort(function(a,b) { return toMin(a.start) - toMin(b.start); });
+    var active = state.items.find(function(i) { return i.id === state.activeItemId; }) || speeches[0] || state.items[0];
+
+    if (active) {
+      state.activeItemId = active.id;
+      document.getElementById("mSpeaker").textContent = active.title;
+      document.getElementById("mTime").textContent = active.start;
+      var clk = toMin(state.clockTime);
+      var diff = toMin(active.start) - (clk !== null ? clk : 1182);
+      var cdText = speechTimerRunning
+        ? ("Pågår · " + String(Math.floor(speechSeconds/60)).padStart(2,"0") + ":" + String(speechSeconds%60).padStart(2,"0"))
+        : (diff > 0 ? ("Om " + diff + " min") : (diff === 0 ? "Nu" : (Math.abs(diff) + " min sedan")));
+      document.getElementById("mCountdown").textContent = cdText;
+    } else {
+      document.getElementById("mSpeaker").textContent = "Inget tal";
+      document.getElementById("mTime").textContent = "--:--";
+      document.getElementById("mCountdown").textContent = "Lägg till i Schema";
+    }
+
+    document.getElementById("mBtnStartText").textContent = speechTimerRunning ? "Avsluta tal" : "Starta tal";
+    document.getElementById("mConfirmBadge").classList.toggle("visible", Boolean(lastConfirmText && undoStack.length > 0));
+    document.getElementById("mBtnUndo").classList.toggle("visible", undoStack.length > 0);
+    var upNextEl = document.getElementById("mUpNext");
+    if (upNextEl && speeches.length > 1) {
+      var aIdx = speeches.findIndex(function(s) { return s.id === state.activeItemId; });
+      var nxt = speeches[(aIdx + 1) % speeches.length];
+      upNextEl.textContent = "Därefter: " + nxt.title + " · " + nxt.start;
+    } else if (upNextEl) { upNextEl.textContent = ""; }
+
+    document.getElementById("mScheduleList").innerHTML = state.items.slice().sort(function(a,b) { return toMin(a.start) - toMin(b.start); }).map(function(it) {
+      return '<div class="m-card"><div class="m-card-head"><span class="m-card-title">' + (it.locked ? "🔒 " : "") + esc(it.title) + '</span><span class="m-card-time">' + it.start + ' – ' + fromMin(toMin(it.start) + it.duration) + '</span></div><div style="font-size:13px;color:var(--muted);margin-top:6px;display:flex;justify-content:space-between;align-items:center;"><span>' + it.track.toUpperCase() + ' · ' + esc(it.owner) + '</span><button type="button" class="btn-ghost" style="min-height:36px;padding:4px 10px;font-size:12px;" onclick="window.__midShift(\'' + it.id + '\')">+10 min</button></div></div>';
+    }).join("") || '<div class="m-card"><p style="margin:0;">Inga punkter ännu.</p></div>';
+
+    document.getElementById("mGuestsList").innerHTML = state.guests.map(function(g) {
+      return '<div class="m-card"><div class="m-card-head"><span class="m-card-title">' + esc(g.name) + '</span><span class="m-card-time">' + esc(g.table) + '</span></div><div style="font-size:13px;color:var(--muted);margin-top:4px;">' + esc(g.role) + ' · Kost: <strong>' + esc(g.diet) + '</strong></div></div>';
+    }).join("");
+  }
+
+  function render() {
+    document.body.classList.toggle("reduced-motion", Boolean(state.settings.reducedMotion));
+    document.getElementById("heroCouple").textContent = state.couple;
+    document.getElementById("heroSub").textContent = state.subtitle;
+
+    var lp = document.getElementById("btnLivePill");
+    lp.classList.toggle("paused", state.paused);
+    document.getElementById("livePillText").textContent = state.paused ? "Pausad" : "Middag pågår";
+
+    document.getElementById("btnUndoDesktop").style.display = undoStack.length > 0 ? "inline-flex" : "none";
+    var cStrip = document.getElementById("confirmStrip");
+    if (lastConfirmText && undoStack.length > 0) {
+      cStrip.classList.add("visible");
+      document.getElementById("confirmMsg").textContent = lastConfirmText;
+    } else {
+      cStrip.classList.remove("visible");
+    }
+
+    renderTimeline();
+    renderSecondaryViews();
+    renderMobile();
+  }
+
+  window.__midShift = function(id) { openRipplePreview(id, 10); };
+
+  document.querySelectorAll(".nav-tab").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      document.querySelectorAll(".nav-tab").forEach(function(b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      document.querySelectorAll(".view-panel").forEach(function(p) { p.classList.remove("active"); });
+      document.getElementById("view-" + btn.dataset.view).classList.add("active");
+      haptic(8);
+    });
+  });
+
+  function switchMobileView(v) {
+    document.getElementById("mViewStage").style.display = v === "stage" ? "flex" : "none";
+    document.getElementById("mViewSchedule").classList.toggle("active", v === "schedule");
+    document.getElementById("mViewGuests").classList.toggle("active", v === "guests");
+    document.querySelectorAll(".m-nav-btn[data-mview]").forEach(function(b) { b.classList.toggle("active", b.dataset.mview === v); });
+  }
+  document.querySelectorAll(".m-nav-btn[data-mview]").forEach(function(btn) {
+    btn.addEventListener("click", function() { switchMobileView(btn.dataset.mview); haptic(8); });
+  });
+
+  document.getElementById("btnLivePill").addEventListener("click", function() { state.paused = !state.paused; saveState(); render(); haptic(10); });
+  document.getElementById("btnShift10Desktop").addEventListener("click", function() { openRipplePreview(state.selectedId || "tal-moa", 10); });
+  document.getElementById("btnDetailShift").addEventListener("click", function() { openRipplePreview(state.selectedId, 10); });
+  document.getElementById("mBtnShift10").addEventListener("click", function() { openRipplePreview(state.activeItemId || "tal-moa", 10); });
+  document.getElementById("btnRippleApprove").addEventListener("click", approveRipple);
+  document.getElementById("btnRippleCancel").addEventListener("click", function() { pendingShift = null; document.getElementById("rippleModal").classList.remove("open"); });
+
+  document.getElementById("btnUndoDesktop").addEventListener("click", performUndo);
+  document.getElementById("btnUndoConfirm").addEventListener("click", performUndo);
+  document.getElementById("btnResolveUndo").addEventListener("click", performUndo);
+  document.getElementById("mBtnUndo").addEventListener("click", performUndo);
+
+  document.getElementById("mBtnStart").addEventListener("click", function() {
+    if (!guardDoubleTap()) return;
+    speechTimerRunning = !speechTimerRunning;
+    if (speechTimerRunning) {
+      speechSeconds = 0; clearInterval(speechInterval);
+      speechInterval = setInterval(function() { speechSeconds++; renderMobile(); }, 1000);
+    } else {
+      clearInterval(speechInterval);
+    }
+    haptic(16); renderMobile();
+  });
+  document.getElementById("mBtnPause").addEventListener("click", function() { state.paused = !state.paused; saveState(); render(); haptic(10); });
+  document.getElementById("mBtnNext").addEventListener("click", function() {
+    var speeches = state.items.filter(function(i) { return i.track === "tal"; }).sort(function(a,b) { return toMin(a.start) - toMin(b.start); });
+    if (!speeches.length) return;
+    var idx = speeches.findIndex(function(s) { return s.id === state.activeItemId; });
+    var next = speeches[(idx + 1) % speeches.length];
+    state.activeItemId = next.id; state.selectedId = next.id;
+    speechTimerRunning = false; clearInterval(speechInterval);
+    saveState(); render(); haptic(12);
+  });
+
+  document.getElementById("btnDetailLock").addEventListener("click", function() {
+    var sel = state.items.find(function(i) { return i.id === state.selectedId; });
+    if (!sel) return;
+    undoStack.push(deepClone(state));
+    sel.locked = !sel.locked;
+    saveState(); render();
+  });
+  document.getElementById("btnDetailDelete").addEventListener("click", function() {
+    var sel = state.items.find(function(i) { return i.id === state.selectedId; });
+    if (!sel) return;
+    undoStack.push(deepClone(state));
+    state.items = state.items.filter(function(i) { return i.id !== sel.id; });
+    state.selectedId = state.items[0] ? state.items[0].id : null;
+    var sp = state.items.find(function(i) { return i.track === "tal"; });
+    state.activeItemId = sp ? sp.id : state.selectedId;
+    saveState(); render();
+  });
+
+  function openItemModal(item) {
+    editingItemId = item ? item.id : null;
+    document.getElementById("itemModalTitle").textContent = item ? "Redigera punkt" : "Ny programpunkt";
+    document.getElementById("fTitle").value = item ? item.title : "";
+    document.getElementById("fTrack").value = item ? item.track : "tal";
+    document.getElementById("fStart").value = item ? item.start : "20:00";
+    document.getElementById("fDur").value = item ? item.duration : 15;
+    document.getElementById("fOwner").value = item ? item.owner : "Toastmaster";
+    document.getElementById("fNotes").value = item ? item.notes : "";
+    document.getElementById("fLocked").checked = item ? item.locked : false;
+    document.getElementById("itemFormError").classList.remove("visible");
+    document.getElementById("itemModal").classList.add("open");
+  }
+  document.getElementById("btnAddItem").addEventListener("click", function() { openItemModal(null); });
+  document.getElementById("btnEmptyAdd").addEventListener("click", function() { openItemModal(null); });
+  document.getElementById("mBtnAdd").addEventListener("click", function() { openItemModal(null); });
+  document.getElementById("btnDetailEdit").addEventListener("click", function() {
+    var sel = state.items.find(function(i) { return i.id === state.selectedId; });
+    if (sel) openItemModal(sel);
+  });
+  document.getElementById("btnItemCancel").addEventListener("click", function() { document.getElementById("itemModal").classList.remove("open"); });
+  document.getElementById("btnItemSave").addEventListener("click", function() {
+    var title = document.getElementById("fTitle").value.trim();
+    var start = document.getElementById("fStart").value.trim();
+    var dur = parseInt(document.getElementById("fDur").value, 10);
+    var err = document.getElementById("itemFormError");
+    if (!title) { err.textContent = "Ange en titel för programpunkten."; err.classList.add("visible"); return; }
+    if (toMin(start) === null) { err.textContent = "Ange giltig starttid i formatet HH:MM (t.ex. 19:50)."; err.classList.add("visible"); return; }
+    if (!Number.isFinite(dur) || dur < 1 || dur > 360) { err.textContent = "Längd måste vara mellan 1 och 360 minuter."; err.classList.add("visible"); return; }
+    undoStack.push(deepClone(state));
+    var payload = {
+      id: editingItemId || ("item-" + Date.now()),
+      title: title, track: document.getElementById("fTrack").value, start: start, duration: dur,
+      owner: document.getElementById("fOwner").value.trim() || "Värd",
+      notes: document.getElementById("fNotes").value.trim(),
+      locked: document.getElementById("fLocked").checked
+    };
+    if (editingItemId) { state.items = state.items.map(function(i) { return i.id === editingItemId ? payload : i; }); }
+    else { state.items.push(payload); }
+    state.selectedId = payload.id;
+    document.getElementById("itemModal").classList.remove("open");
+    saveState(); render();
+  });
+
+  function openGuestModal() {
+    document.getElementById("gName").value = "";
+    document.getElementById("gTable").value = "Bord 4";
+    document.getElementById("gRole").value = "Gäst";
+    document.getElementById("gDiet").value = "Ingen";
+    document.getElementById("guestFormError").classList.remove("visible");
+    document.getElementById("guestModal").classList.add("open");
+  }
+  document.getElementById("btnAddGuest").addEventListener("click", openGuestModal);
+  document.getElementById("mBtnAddGuest").addEventListener("click", openGuestModal);
+  document.getElementById("btnGuestCancel").addEventListener("click", function() { document.getElementById("guestModal").classList.remove("open"); });
+  document.getElementById("btnGuestSave").addEventListener("click", function() {
+    var name = document.getElementById("gName").value.trim();
+    var err = document.getElementById("guestFormError");
+    if (!name) { err.textContent = "Ange gästens namn."; err.classList.add("visible"); return; }
+    state.guests.push({
+      id: "g-" + Date.now(), name: name,
+      table: document.getElementById("gTable").value.trim() || "Bord 1",
+      role: document.getElementById("gRole").value.trim() || "Gäst",
+      diet: document.getElementById("gDiet").value.trim() || "Ingen"
+    });
+    document.getElementById("guestModal").classList.remove("open");
+    saveState(); render();
+  });
+
+  function openSettings() {
+    document.getElementById("sCouple").value = state.couple;
+    document.getElementById("sSub").value = state.subtitle;
+    document.getElementById("sClock").value = state.clockTime;
+    document.getElementById("sCandle").checked = Boolean(state.settings.candlelight);
+    document.getElementById("sHaptics").checked = Boolean(state.settings.haptics);
+    document.getElementById("sReduced").checked = Boolean(state.settings.reducedMotion);
+    document.getElementById("settingsStatus").textContent = "";
+    document.getElementById("settingsModal").classList.add("open");
+  }
+  document.getElementById("btnSettings").addEventListener("click", openSettings);
+  document.getElementById("btnMobileMenu").addEventListener("click", openSettings);
+  document.getElementById("mNavSettings").addEventListener("click", openSettings);
+  document.getElementById("btnSettingsClose").addEventListener("click", function() { document.getElementById("settingsModal").classList.remove("open"); });
+  document.getElementById("btnSettingsSave").addEventListener("click", function() {
+    var c = document.getElementById("sClock").value.trim();
+    if (toMin(c) !== null) state.clockTime = c;
+    state.couple = document.getElementById("sCouple").value.trim() || state.couple;
+    state.subtitle = document.getElementById("sSub").value.trim() || state.subtitle;
+    state.settings.candlelight = document.getElementById("sCandle").checked;
+    state.settings.haptics = document.getElementById("sHaptics").checked;
+    state.settings.reducedMotion = document.getElementById("sReduced").checked;
+    document.getElementById("settingsModal").classList.remove("open");
+    saveState(); render();
+  });
+
+  function downloadJson(filename) {
+    var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename; a.click();
+    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+  }
+  document.getElementById("btnExportJson").addEventListener("click", function() {
+    downloadJson("middagstakt-7.0-export.json");
+    document.getElementById("settingsStatus").textContent = "✓ JSON-fil exporterad.";
+  });
+  document.getElementById("btnDownloadBackup").addEventListener("click", function() { downloadJson("middagstakt-filkopia.json"); });
+  document.getElementById("btnImportTrigger").addEventListener("click", function() { document.getElementById("fileImport").click(); });
+  document.getElementById("fileImport").addEventListener("change", function(ev) {
+    var f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function() {
+      try {
+        var parsed = JSON.parse(String(reader.result));
+        undoStack.push(deepClone(state));
+        state = migratePayload(parsed);
+        saveState(); render();
+        document.getElementById("settingsStatus").textContent = "✓ Data importerad och migrerad till 7.0.";
+      } catch (_) {
+        document.getElementById("settingsStatus").textContent = "⚠ Ogiltig JSON-fil.";
+      }
+    };
+    reader.readAsText(f);
+  });
+  document.getElementById("btnLoadDemo").addEventListener("click", function() {
+    undoStack.push(deepClone(state));
+    state = deepClone(DEFAULT_DATA); lastConfirmText = "";
+    saveState(); render(); document.getElementById("settingsModal").classList.remove("open");
+  });
+  document.getElementById("btnEmptyDemo").addEventListener("click", function() { state = deepClone(DEFAULT_DATA); saveState(); render(); });
+  document.getElementById("btnClearAll").addEventListener("click", function() {
+    undoStack.push(deepClone(state));
+    state.items = []; state.selectedId = null; state.activeItemId = null; lastConfirmText = "";
+    saveState(); render(); document.getElementById("settingsModal").classList.remove("open");
+  });
+
+  document.getElementById("btnAlerts").addEventListener("click", function() {
+    var conflicts = findConflicts(state.items);
+    document.getElementById("alertsBody").innerHTML = conflicts.length
+      ? '<p style="color:var(--danger);font-weight:700;">' + conflicts.length + ' aktiv(a) tidskrock(ar):</p>' + conflicts.map(function(c) { return '<p>• ' + esc(c.text) + '</p>'; }).join("")
+      : '<p style="color:var(--emerald);font-weight:600;">✓ Allt flyter enligt plan — 0 krockar i körschemat.</p>';
+    document.getElementById("alertsModal").classList.add("open");
+  });
+  document.getElementById("btnAlertsClose").addEventListener("click", function() { document.getElementById("alertsModal").classList.remove("open"); });
+
+  document.querySelectorAll(".modal-backdrop").forEach(function(m) {
+    m.addEventListener("click", function(e) { if (e.target === m) m.classList.remove("open"); });
+  });
+  document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape") document.querySelectorAll(".modal-backdrop.open").forEach(function(m) { m.classList.remove("open"); });
+  });
+
+  loadState();
+
+  document.getElementById("btnPortionMinus").addEventListener("click", function() {
+    ensureMenuData(); state.portions = Math.max(2, state.portions - 2); saveState(); renderMenuAndShopping();
+  });
+  document.getElementById("btnPortionPlus").addEventListener("click", function() {
+    ensureMenuData(); state.portions = Math.min(500, state.portions + 2); saveState(); renderMenuAndShopping();
+  });
+  document.getElementById("btnAddShopItem").addEventListener("click", function() {
+    var inp = document.getElementById("newShopItem");
+    var val = inp.value.trim();
+    if (!val) return;
+    ensureMenuData();
+    state.shopping.push({ id: "sh-" + Date.now(), name: val, basePer10: 0, unit: "", cat: "Egen", bought: false });
+    inp.value = "";
+    saveState();
+    renderMenuAndShopping();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

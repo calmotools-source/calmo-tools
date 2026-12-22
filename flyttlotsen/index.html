@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#EA580C">
+<title>Flyttlotsen 7.0 — Isometrisk Flyttkarta &amp; Leverans</title>
+<style>
+:root {
+  --bg: #FAF8F6;
+  --card: #FFFFFF;
+  --soft: #F4EFEA;
+  --border: #E7DFD7;
+  --ink: #1C1917;
+  --muted: #6B635C;
+  --orange: #EA580C;
+  --orange-dark: #C2410C;
+  --orange-soft: #FFF1E8;
+  --orange-glow: rgba(234, 88, 12, 0.32);
+  --green: #16A34A;
+  --green-soft: #ECFDF5;
+  --danger: #B91C1C;
+  --danger-bg: #FEF2F2;
+  --radius-lg: 18px;
+  --radius-md: 13px;
+  --radius-pill: 999px;
+  --shadow: 0 10px 28px rgba(28, 25, 23, 0.06);
+  --shadow-lg: 0 20px 48px rgba(28, 25, 23, 0.16);
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--sans); -webkit-font-smoothing: antialiased;
+  overflow-x: hidden; min-height: 100vh;
+}
+button, input, select, textarea { font-family: inherit; color: inherit; }
+button {
+  cursor: pointer; border: none; background: none;
+  transition: transform 130ms var(--ease), box-shadow 180ms var(--ease), background-color 160ms ease, border-color 160ms ease;
+}
+button:active { transform: scale(0.97); }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2.5px solid var(--orange); outline-offset: 2px; }
+
+.storage-banner {
+  display: none; background: var(--danger-bg); border-bottom: 1.5px solid #FECACA;
+  color: var(--danger); padding: 10px 20px; font-size: 13.5px; font-weight: 600;
+  align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.storage-banner.visible { display: flex; }
+.storage-banner button { background: var(--danger); color: #fff; padding: 7px 14px; border-radius: var(--radius-pill); font-size: 12.5px; font-weight: 700; }
+
+/* DESKTOP SHELL */
+.desktop-shell { display: grid; grid-template-rows: 60px minmax(0, 1fr); min-height: 100vh; max-width: 1480px; margin: 0 auto; }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 0 22px; border-bottom: 1px solid var(--border); background: var(--card);
+}
+.brand-row { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.brand { display: inline-flex; align-items: center; gap: 9px; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
+.project-pill {
+  padding: 6px 13px; border-radius: var(--radius-pill); background: var(--soft);
+  border: 1px solid var(--border); font-size: 13px; font-weight: 600; color: var(--ink);
+}
+.topbar-right { display: flex; align-items: center; gap: 8px; }
+.icon-btn {
+  width: 40px; height: 40px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center;
+  color: var(--ink); border: 1px solid transparent;
+}
+.icon-btn:hover { background: var(--soft); border-color: var(--border); }
+
+.workspace {
+  display: grid; grid-template-columns: 205px minmax(0, 1fr) 355px;
+  gap: 16px; padding: 16px 20px 24px; align-items: start;
+}
+.sidebar {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  padding: 12px 10px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 4px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 11px 13px; border-radius: 11px;
+  font-size: 14px; font-weight: 600; color: var(--muted); text-align: left; width: 100%; min-height: 42px;
+}
+.nav-item:hover { background: var(--soft); color: var(--ink); }
+.nav-item.active { background: var(--orange-soft); color: var(--orange); }
+
+/* Center Map Card */
+.center-col { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.view-panel { display: none; animation: fadeIn 200ms var(--ease); }
+.view-panel.active { display: block; }
+
+.map-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  padding: 18px 20px; box-shadow: var(--shadow); position: relative;
+}
+.map-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;
+}
+.map-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.map-title { font-size: 24px; font-weight: 800; margin: 0; letter-spacing: -0.02em; }
+.schema-badge {
+  font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 4px 10px; border-radius: var(--radius-pill); background: var(--soft); color: var(--muted); border: 1px solid var(--border);
+}
+.map-metrics { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; font-weight: 600; color: var(--muted); }
+.map-metrics span { display: inline-flex; align-items: center; gap: 5px; }
+
+.map-viewport {
+  position: relative; width: 100%; height: 470px; border-radius: 14px;
+  background: radial-gradient(circle at 50% 42%, #FFFFFF 0%, #F5EFE9 100%);
+  border: 1px solid var(--border); overflow: hidden; cursor: grab; user-select: none;
+}
+.map-viewport:active { cursor: grabbing; }
+.map-svg-wrap {
+  width: 100%; height: 100%; transform-origin: 50% 50%;
+  transition: transform 240ms var(--ease);
+}
+.map-svg-wrap.dragging { transition: none; }
+.map-svg { width: 100%; height: 100%; display: block; }
+
+/* Isometric SVG interactive elements */
+.iso-room { cursor: pointer; transition: filter 220ms ease, opacity 220ms ease; }
+.iso-room:hover { filter: brightness(1.03); }
+.iso-room.spotlight .room-floor { fill: #FFEDD5 !important; stroke: #EA580C !important; stroke-width: 2.5 !important; }
+.iso-room.spotlight .room-wall-l { fill: #FDBA74 !important; }
+.iso-room.spotlight .room-wall-r { fill: #FB923C !important; }
+.iso-room.spotlight { filter: drop-shadow(0 0 14px rgba(234, 88, 12, 0.45)); }
+.iso-box { cursor: pointer; transition: transform 180ms var(--ease), filter 180ms ease; }
+.iso-box:hover { filter: brightness(1.08); }
+.iso-box.spotlight { filter: drop-shadow(0 0 10px rgba(234, 88, 12, 0.85)); }
+.pin-pulse { animation: pinFloat 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center bottom; }
+.deliver-pulse { animation: popDeliver 380ms var(--ease); transform-box: fill-box; transform-origin: center; }
+
+.map-controls {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-top: 12px; flex-wrap: wrap;
+}
+.ctrl-group {
+  display: inline-flex; align-items: center; gap: 4px; background: var(--soft);
+  border: 1px solid var(--border); border-radius: 11px; padding: 3px;
+}
+.ctrl-btn {
+  min-width: 36px; min-height: 34px; padding: 0 10px; border-radius: 8px;
+  font-size: 13px; font-weight: 700; color: var(--ink); display: inline-flex; align-items: center; justify-content: center;
+}
+.ctrl-btn:hover { background: #fff; }
+.ctrl-btn.active { background: var(--orange); color: #fff; box-shadow: 0 3px 10px var(--orange-glow); }
+
+/* Right Panel */
+.right-col {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px; min-width: 0;
+}
+.search-box {
+  position: relative; display: flex; align-items: center;
+}
+.search-box input {
+  width: 100%; min-height: 44px; padding: 10px 36px 10px 38px;
+  border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg); font-size: 14px;
+}
+.search-box input:focus { border-color: var(--orange); background: #fff; }
+.search-ico { position: absolute; left: 12px; color: var(--muted); pointer-events: none; }
+.search-clear {
+  position: absolute; right: 8px; width: 28px; height: 28px; border-radius: 50%;
+  display: none; align-items: center; justify-content: center; color: var(--muted); font-weight: 700;
+}
+.search-clear.visible { display: inline-flex; }
+
+.hit-count { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
+.box-list { display: flex; flex-direction: column; gap: 7px; max-height: 220px; overflow-y: auto; }
+.box-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--card);
+  text-align: left; width: 100%;
+}
+.box-row:hover { border-color: #FDBA74; background: #FFFBF8; }
+.box-row.selected { border-color: var(--orange); background: var(--orange-soft); }
+.box-code-pill {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 3px 8px; border-radius: 7px; background: var(--orange); color: #fff;
+  font-size: 12px; font-weight: 800; flex-shrink: 0;
+}
+.box-row.delivered .box-code-pill { background: var(--green); }
+.box-row-main { min-width: 0; flex: 1; }
+.box-row-title { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.box-row-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Selected Box Inspector */
+.inspector {
+  border-top: 1px solid var(--border); padding-top: 14px; display: flex; flex-direction: column; gap: 10px;
+}
+.insp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.insp-title { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
+.status-pill {
+  font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: var(--radius-pill);
+  background: var(--soft); color: var(--muted);
+}
+.status-pill.delivered { background: var(--green-soft); color: var(--green); }
+.insp-meta { font-size: 13.5px; color: var(--muted); line-height: 1.45; word-break: break-word; }
+.insp-room-row { display: flex; align-items: center; gap: 8px; }
+.insp-room-row select {
+  flex: 1; min-height: 38px; padding: 6px 10px; border-radius: 10px; border: 1.5px solid var(--border); background: #fff; font-size: 13.5px; font-weight: 600;
+}
+
+.btn-orange {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 46px; padding: 10px 18px; border-radius: 12px; width: 100%;
+  background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); color: #fff;
+  font-size: 14.5px; font-weight: 700; box-shadow: 0 8px 20px var(--orange-glow);
+}
+.btn-orange:hover { filter: brightness(1.04); transform: translateY(-1px); }
+.btn-green {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 46px; padding: 10px 18px; border-radius: 12px; width: 100%;
+  background: linear-gradient(135deg, #22C55E 0%, #16A34A 100%); color: #fff;
+  font-size: 14.5px; font-weight: 700; box-shadow: 0 8px 20px rgba(22, 163, 74, 0.25);
+}
+.btn-soft {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 42px; padding: 8px 14px; border-radius: 11px;
+  background: var(--soft); border: 1px solid var(--border); color: var(--ink);
+  font-size: 13.5px; font-weight: 700;
+}
+.btn-soft:hover { background: #ECE5DE; }
+
+.feedback-banner {
+  display: none; padding: 10px 13px; border-radius: 11px; font-size: 13px; font-weight: 600;
+  align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+}
+.feedback-banner.visible { display: flex; animation: slideDown 200ms var(--ease); }
+.feedback-banner.ok { background: var(--green-soft); color: var(--green); border: 1px solid #BBF7D0; }
+.feedback-banner.warn { background: var(--orange-soft); color: var(--orange-dark); border: 1px solid #FED7AA; }
+.feedback-banner.err { background: var(--danger-bg); color: var(--danger); border: 1px solid #FECACA; }
+
+.scan-row { display: flex; gap: 7px; }
+.scan-row input {
+  flex: 1; min-width: 0; min-height: 40px; padding: 8px 11px; border-radius: 10px;
+  border: 1.5px solid var(--border); font-size: 13.5px; text-transform: uppercase;
+}
+
+/* Secondary View Cards */
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-top: 12px; }
+.info-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 15px; box-shadow: var(--shadow); }
+.empty-state { display: none; text-align: center; padding: 40px 20px; background: var(--card); border: 1.5px dashed var(--border); border-radius: var(--radius-lg); }
+.empty-state.visible { display: block; }
+
+/* ================= MOBILE FLAGSHIP APP SHELL ================= */
+.mobile-shell {
+  display: none; min-height: 100vh; background: var(--bg);
+  padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+}
+.m-topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 10px;
+  background: var(--card); border-bottom: 1px solid var(--border);
+}
+.m-menu-btn {
+  width: 48px; height: 48px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--soft); border: 1px solid var(--border); color: var(--ink);
+}
+.m-view { display: none; padding: 14px 16px 18px; }
+.m-view.active { display: block; animation: fadeIn 200ms var(--ease); }
+
+/* Mobile 3-step stepper */
+.m-stepper {
+  display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 6px;
+  margin-bottom: 14px; text-align: center;
+}
+.m-step { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: var(--muted); }
+.m-step-dot {
+  width: 28px; height: 28px; border-radius: 50%; background: var(--soft); border: 1.5px solid var(--border);
+  display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: var(--muted);
+}
+.m-step.done .m-step-dot { background: var(--orange); border-color: var(--orange); color: #fff; }
+.m-step.active .m-step-dot { background: var(--orange); border-color: var(--orange); color: #fff; box-shadow: 0 0 0 4px var(--orange-glow); }
+.m-step.done-green .m-step-dot { background: var(--green); border-color: var(--green); color: #fff; }
+.m-step-line { height: 2px; background: var(--border); width: 100%; margin-bottom: 16px; }
+.m-step-line.filled { background: var(--orange); }
+
+.m-box-hero {
+  background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+  padding: 18px 16px 16px; box-shadow: var(--shadow); text-align: center; margin-bottom: 12px;
+}
+.m-box-svg { width: 196px; height: auto; margin: 0 auto 8px; display: block; }
+.m-box-code { font-size: 28px; font-weight: 900; letter-spacing: -0.02em; margin: 0; }
+.m-box-contents { font-size: 15px; color: var(--ink); font-weight: 600; margin: 4px 0 4px; word-break: break-word; }
+.m-box-room { font-size: 13.5px; color: var(--muted); margin-bottom: 12px; display: inline-flex; align-items: center; gap: 5px; }
+
+.m-delivered-banner {
+  display: none; flex-direction: column; align-items: center; gap: 6px; padding: 14px;
+  background: var(--green-soft); border: 1.5px solid #86EFAC; border-radius: 16px; margin-bottom: 12px;
+  animation: popDeliver 280ms var(--ease);
+}
+.m-delivered-banner.visible { display: flex; }
+.m-green-check {
+  width: 46px; height: 46px; border-radius: 50%; background: var(--green); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+
+.m-scan-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px;
+}
+.m-map-mini {
+  width: 100%; height: 270px; border-radius: 16px; background: var(--card);
+  border: 1px solid var(--border); overflow: hidden; margin: 10px 0 12px;
+}
+
+.m-bottom-nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px);
+  border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr);
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+}
+.m-nav-btn {
+  min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; color: var(--muted); font-size: 11px; font-weight: 700; border-radius: 11px;
+}
+.m-nav-btn.active { color: var(--orange); background: var(--orange-soft); }
+
+/* Modals */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(28, 25, 23, 0.55); backdrop-filter: blur(4px);
+  display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+}
+.modal-backdrop.open { display: flex; animation: fadeIn 160ms ease; }
+.modal-card {
+  width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto;
+  background: var(--card); border-radius: 22px; padding: 22px; box-shadow: var(--shadow-lg);
+}
+.modal-title { font-size: 20px; font-weight: 800; margin: 0 0 14px; }
+.field { margin-bottom: 12px; }
+.field label { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 4px; }
+.field input, .field select { width: 100%; min-height: 42px; padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--border); font-size: 14px; }
+.form-err { display: none; color: var(--danger); background: var(--danger-bg); border: 1px solid #FECACA; padding: 8px 11px; border-radius: 9px; font-size: 13px; font-weight: 600; margin-bottom: 10px; }
+.form-err.visible { display: block; }
+.toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; font-weight: 600; }
+.toggle-row input { width: 20px; height: 20px; accent-color: var(--orange); }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideDown { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pinFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes popDeliver { 0% { transform: scale(0.86); opacity: 0.6; } 100% { transform: scale(1); opacity: 1; } }
+
+@media (max-width: 1024px) and (min-width: 769px) {
+  .workspace { grid-template-columns: 1fr; }
+  .sidebar { flex-direction: row; overflow-x: auto; }
+}
+@media (max-width: 768px) {
+  .desktop-shell { display: none !important; }
+  .mobile-shell { display: block; }
+  .modal-backdrop { align-items: flex-end; padding: 0; }
+  .modal-card { max-width: 100%; border-radius: 24px 24px 0 0; padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after { animation: none !important; transition: none !important; }
+
+/* === 7.0+ AUDIT UPGRADE: RUT-kalkyl, Flyttstäd/Besiktning & A4 Lådetiketter === */
+.rut-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-top: 10px; }
+.rut-field label { display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+.rut-field input, .rut-field select { width: 100%; min-height: 44px; padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--border); font-size: 14px; background: #fff; }
+.rut-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 14px; }
+.rut-kpi { padding: 12px 14px; border-radius: 12px; background: #fff7ed; border: 1px solid #fed7aa; }
+.rut-kpi strong { display: block; font-size: 20px; color: #c2410c; margin-top: 2px; }
+.labels-print-grid { display: none; }
+@media print {
+  .topbar, .sidebar, .mob-shell, .mob-nav, .modal-backdrop, .toast, button, .no-print { display: none !important; }
+  .desktop-shell { display: block !important; }
+  body { background: #fff !important; color: #111 !important; }
+  body.printing-labels .view-panel { display: none !important; }
+  body.printing-labels .labels-print-grid { display: grid !important; grid-template-columns: 1fr 1fr; gap: 12px; padding: 8px; }
+  .box-label-card { border: 2px solid #111; border-radius: 10px; padding: 14px; break-inside: avoid; page-break-inside: avoid; background: #fff; color: #111; }
+  .box-label-code { font-size: 28px; font-weight: 900; letter-spacing: 0.03em; }
+}
+</style>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+</head>
+<body>
+<div id="storageBanner" class="storage-banner" role="alert">
+  <span>Kunde inte spara lokalt i webbläsaren.</span>
+  <button id="btnDownloadBackup" type="button">Spara filkopia (JSON)</button>
+</div>
+
+<div class="desktop-shell">
+  <header class="topbar">
+    <div class="brand-row">
+      <div class="brand"><svg width="26" height="26" viewBox="0 0 28 28" fill="none"><polygon points="14,2 25,8 14,14 3,8" fill="#FB923C"/><polygon points="3,8 14,14 14,26 3,20" fill="#EA580C"/><polygon points="25,8 14,14 14,26 25,20" fill="#C2410C"/><polyline points="9,11 14,14 19,11" stroke="#FFF" stroke-width="1.5" fill="none"/></svg><span>Flyttlotsen</span></div>
+      <div class="project-pill" id="projectPill">Flytt: Södermalm</div>
+    </div>
+    <div class="topbar-right">
+      <button id="btnAddBox" class="btn-soft" type="button" style="min-height:38px;">+ Ny låda</button>
+      <button id="btnSettingsTop" class="icon-btn" type="button" aria-label="Inställningar" title="Inställningar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar" aria-label="Huvudmeny">
+      <button class="nav-item active" data-view="overview" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Översikt</button>
+      <button class="nav-item" data-view="inventory" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>Inventarie</button>
+      <button class="nav-item" data-view="deliveries" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Leveranser</button>
+      <button class="nav-item" data-view="plan" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>Flyttplan</button>
+      <button class="nav-item" data-view="stats" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Statistik</button>
+      <button class="nav-item" id="navSettings" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06"/></svg>Inställningar</button>
+    </aside>
+
+    <main class="center-col">
+      <div id="deskFeedback" class="feedback-banner" role="status"></div>
+
+      <section id="view-overview" class="view-panel active">
+        <div id="emptyState" class="empty-state">
+          <h2 style="margin:0 0 8px;">Inga flyttlådor ännu</h2>
+          <p style="color:var(--muted);margin:0 0 16px;">Lägg till din första låda eller återställ exempeldata för Södermalm.</p>
+          <div style="display:flex;gap:10px;justify-content:center;">
+            <button id="btnEmptyAdd" class="btn-orange" style="width:auto;" type="button">+ Ny låda</button>
+            <button id="btnEmptyDemo" class="btn-soft" type="button">Ladda exempel</button>
+          </div>
+        </div>
+
+        <div id="mapCard" class="map-card">
+          <div class="map-head">
+            <div class="map-title-row">
+              <h1 class="map-title">Min flytt</h1>
+              <span class="schema-badge">Schematisk vy</span>
+            </div>
+            <div class="map-metrics">
+              <span id="mItemsCount">78 saker</span>
+              <span id="mBoxesCount">6 lådor</span>
+              <span id="mDelivCount">3 levererade</span>
+            </div>
+          </div>
+
+          <div class="map-viewport" id="mapViewport">
+            <div class="map-svg-wrap" id="mapSvgWrap">
+              <svg id="floorPlanSvg" class="map-svg" viewBox="0 0 720 450" xmlns="http://www.w3.org/2000/svg" aria-label="Schematisk isometrisk flyttkarta"></svg>
+            </div>
+          </div>
+
+          <div class="map-controls">
+            <div class="ctrl-group" aria-label="Zoomkontroller">
+              <button id="btnZoomOut" class="ctrl-btn" type="button" title="Zooma ut (−)">−</button>
+              <span id="zoomPct" style="font-size:12px;font-weight:700;padding:0 6px;color:var(--muted);">100%</span>
+              <button id="btnZoomIn" class="ctrl-btn" type="button" title="Zooma in (+)">+</button>
+              <button id="btnZoomReset" class="ctrl-btn" type="button" title="Återställ (0)">Återställ</button>
+            </div>
+            <div class="ctrl-group" aria-label="Vyväxlare">
+              <button id="btnMode3d" class="ctrl-btn active" type="button">3D</button>
+              <button id="btnMode2d" class="ctrl-btn" type="button">2D</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-inventory" class="view-panel">
+        <div class="no-print" style="display:flex;justify-content:flex-end;margin-bottom:10px;"><button id="btnPrintBoxLabels" class="btn-orange" type="button">🖨 Skriv ut A4-lådetiketter</button></div>
+        <div class="map-card"><h2 style="margin:0 0 4px;">Inventarie</h2><div id="inventoryGrid" class="cards-grid"></div></div>
+      </section>
+      <section id="view-deliveries" class="view-panel">
+        <div class="map-card"><h2 style="margin:0 0 12px;">Leveranser</h2><div id="deliveriesList"></div></div>
+      </section>
+      <section id="view-plan" class="view-panel">
+        <div class="map-card"><h2 style="margin:0 0 12px;">Flyttplan &amp; checklista</h2><div id="planList"></div></div>
+        <div class="map-card" style="margin-top:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <h2 style="margin:0;">RUT-kalkylator (flytthjälp &amp; flyttstäd)</h2>
+            <span style="font-size:12px;color:var(--muted);font-weight:700;">50 % på arbetskostnad · max 75 000 kr/person/år</span>
+          </div>
+          <div class="rut-grid">
+            <div class="rut-field"><label for="rutMoveWork">Arbetskostnad flytthjälp (kr)</label><input id="rutMoveWork" type="number" min="0" step="500" value="8000"></div>
+            <div class="rut-field"><label for="rutCleanWork">Arbetskostnad flyttstäd (kr)</label><input id="rutCleanWork" type="number" min="0" step="500" value="4500"></div>
+            <div class="rut-field"><label for="rutMaterial">Bil/material (ej RUT, kr)</label><input id="rutMaterial" type="number" min="0" step="200" value="1500"></div>
+            <div class="rut-field"><label for="rutPersons">Antal personer</label><select id="rutPersons"><option value="1">1 person (tak 75 000 kr)</option><option value="2">2 personer (tak 150 000 kr)</option></select></div>
+          </div>
+          <div id="rutResultBox" class="rut-summary"></div>
+        </div>
+        <div class="map-card" style="margin-top:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <h2 style="margin:0;">Flyttstäd &amp; besiktning</h2>
+            <span id="cleanProgress" style="font-size:13px;font-weight:700;color:var(--orange);"></span>
+          </div>
+          <div id="cleanChecklist" style="display:grid;gap:8px;margin-top:10px;"></div>
+        </div>
+        <div id="printLabelsSheet" class="labels-print-grid" aria-hidden="true"></div>
+      </section>
+      <section id="view-stats" class="view-panel">
+        <div class="map-card"><h2 style="margin:0 0 12px;">Flyttstatistik</h2><div id="statsPanel"></div></div>
+      </section>
+    </main>
+
+    <aside class="right-col" aria-label="Sökning och lådinspektör">
+      <div class="search-box">
+        <svg class="search-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="searchInput" type="text" placeholder="Sök t.ex. kaffebryggare eller K-07">
+        <button id="searchClear" class="search-clear" type="button" aria-label="Rensa sökning">×</button>
+      </div>
+      <div class="hit-count" id="hitCount">6 träffar</div>
+      <div class="box-list" id="boxList"></div>
+
+      <div class="inspector" id="inspector">
+        <div class="insp-head">
+          <div class="insp-title" id="inspCode">K-07 · Kök</div>
+          <span class="status-pill" id="inspStatus">Ej levererad</span>
+        </div>
+        <div class="insp-meta" id="inspContents"></div>
+        <div class="insp-room-row">
+          <label for="inspRoomSelect" style="font-size:12.5px;font-weight:700;color:var(--muted);">Rum:</label>
+          <select id="inspRoomSelect"></select>
+        </div>
+        <button id="btnDeliverDesktop" class="btn-orange" type="button">✓ Markera levererad</button>
+        <button id="btnUndoDesktop" class="btn-soft" type="button" style="display:none;width:100%;">↶ Ångra senaste</button>
+        <div style="border-top:1px solid var(--border);padding-top:10px;">
+          <div style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:6px;">Snabbkod / Skanna låda</div>
+          <div class="scan-row">
+            <input id="deskScanInput" type="text" placeholder="Kod t.ex. K-07">
+            <button id="btnDeskScan" class="btn-soft" type="button" style="min-height:40px;">Leverera</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- MOBILE FLAGSHIP SHELL -->
+<div class="mobile-shell" id="mobileShell">
+  <header class="m-topbar">
+    <div class="brand"><svg width="26" height="26" viewBox="0 0 28 28" fill="none"><polygon points="14,2 25,8 14,14 3,8" fill="#FB923C"/><polygon points="3,8 14,14 14,26 3,20" fill="#EA580C"/><polygon points="25,8 14,14 14,26 25,20" fill="#C2410C"/><polyline points="9,11 14,14 19,11" stroke="#FFF" stroke-width="1.5" fill="none"/></svg><span>Flyttlotsen</span></div>
+    <button id="mBtnMenu" class="m-menu-btn" type="button" aria-label="Inställningar">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </header>
+
+  <div style="padding:8px 16px 0;"><div id="mobFeedback" class="feedback-banner" role="status"></div></div>
+
+  <!-- Mobile View: Deliver (Hero 3D Box + Stepper + Scan) -->
+  <section id="mview-deliver" class="m-view active">
+    <div class="m-stepper">
+      <div class="m-step done"><span class="m-step-dot">✓</span><span>Hitta låda</span></div>
+      <div class="m-step-line filled"></div>
+      <div id="mStep2" class="m-step active"><span class="m-step-dot">2</span><span>Verifiera</span></div>
+      <div id="mLine2" class="m-step-line"></div>
+      <div id="mStep3" class="m-step"><span class="m-step-dot">3</span><span>Klar</span></div>
+    </div>
+
+    <div class="m-box-hero">
+      <svg class="m-box-svg" viewBox="0 0 220 175" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="110" cy="156" rx="84" ry="13" fill="rgba(28,25,23,0.12)"/><polygon points="110,16 196,48 110,80 24,48" fill="#E5BA8C" stroke="#9C6B3B" stroke-width="1.6"/><polygon points="24,48 110,80 110,152 24,120" fill="#D4A26F" stroke="#9C6B3B" stroke-width="1.6"/><polygon points="196,48 110,80 110,152 196,120" fill="#B8834E" stroke="#9C6B3B" stroke-width="1.6"/><polygon points="64,33 156,63 142,69 50,39" fill="#EA580C" opacity="0.9"/><path d="M168 118 L168 104 M164 108 L168 104 L172 108 M178 114 L178 100 M174 104 L178 100 L182 104" stroke="#6E4722" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="34" y="72" width="66" height="52" rx="7" transform="skewY(20.5)" fill="#FFFFFF" stroke="#E5DDD5" stroke-width="1.2"/><rect x="34" y="72" width="66" height="24" rx="5" transform="skewY(20.5)" fill="#EA580C"/><text id="mBoxLabelSvg" x="67" y="89" transform="skewY(20.5)" text-anchor="middle" font-size="15" font-weight="900" fill="#FFFFFF">K-07</text><text id="mBoxSubSvg" x="67" y="112" transform="skewY(20.5)" text-anchor="middle" font-size="8.5" font-weight="700" fill="#44403C">Kaffebryggare</text></svg>
+      <h1 class="m-box-code" id="mBoxCode">K-07</h1>
+      <div class="m-box-contents" id="mBoxContents">Kaffebryggare, kaffefilter och termos</div>
+      <div class="m-box-room">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span id="mBoxRoom">Kök</span>
+      </div>
+
+      <div id="mDeliveredBanner" class="m-delivered-banner">
+        <span class="m-green-check"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+        <strong style="font-size:18px;color:var(--green);">Levererad</strong>
+      </div>
+
+      <button id="mBtnDeliver" class="btn-orange" type="button" style="min-height:52px;font-size:16px;">✓ Markera levererad</button>
+      <button id="mBtnUndo" class="btn-soft" type="button" style="display:none;width:100%;min-height:48px;margin-top:8px;">↶ Ångra</button>
+
+      <div class="insp-room-row" style="margin-top:12px;">
+        <label for="mRoomSelect" style="font-size:12.5px;font-weight:700;color:var(--muted);">Flytta till rum:</label>
+        <select id="mRoomSelect" style="min-height:44px;"></select>
+      </div>
+    </div>
+
+    <div class="m-scan-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:14px;">Skanna eller ange kod</strong>
+        <button id="mBtnCamera" class="btn-soft" type="button" style="min-height:44px;padding:8px 14px;font-size:13px;">Kamera</button>
+      </div>
+      <div class="scan-row">
+        <input id="mCodeInput" type="text" placeholder="T.ex. K-07" style="min-height:48px;">
+        <button id="mBtnCodeSubmit" class="btn-orange" type="button" style="width:auto;min-height:48px;padding:0 16px;">OK</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mobile View: Map & Search -->
+  <section id="mview-map" class="m-view">
+    <div class="search-box">
+      <svg class="search-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="mSearchInput" type="text" placeholder="Sök t.ex. kaffebryggare" style="min-height:48px;">
+    </div>
+    <div class="m-map-mini">
+      <svg id="mobFloorPlanSvg" class="map-svg" viewBox="0 0 720 450" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+    <div id="mSearchResults"></div>
+  </section>
+
+  <nav class="m-bottom-nav" aria-label="Mobilmeny">
+    <button class="m-nav-btn active" data-mview="deliver" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      <span>Leverans</span>
+    </button>
+    <button class="m-nav-btn" data-mview="map" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span>Karta &amp; Sök</span>
+    </button>
+    <button class="m-nav-btn" type="button" onclick="document.getElementById('btnAddBox').click()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span>Ny låda</span>
+    </button>
+    <button class="m-nav-btn" id="mNavSettings" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83"/></svg>
+      <span>Mer</span>
+    </button>
+  </nav>
+</div>
+
+<!-- MODAL: ADD BOX -->
+<div id="addBoxModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <h2 class="modal-title">Lägg till flyttlåda</h2>
+    <div class="field"><label for="bCode">Lådkod</label><input id="bCode" type="text" placeholder="K-09"></div>
+    <div class="field"><label for="bRoom">Rum</label><select id="bRoom"></select></div>
+    <div class="field"><label for="bContents">Innehåll</label><input id="bContents" type="text" placeholder="Kastruller och stekpannor"></div>
+    <div class="field"><label for="bCount">Antal saker</label><input id="bCount" type="number" min="1" value="8"></div>
+    <div id="boxFormErr" class="form-err"></div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <button id="btnBoxSave" class="btn-orange" type="button">Spara låda</button>
+      <button id="btnBoxCancel" class="btn-soft" type="button">Avbryt</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: SETTINGS -->
+<div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <h2 class="modal-title">Inställningar &amp; Data</h2>
+    <div class="field"><label for="sProj">Projektnamn</label><input id="sProj" type="text"></div>
+    <label class="toggle-row"><span>Haptisk återkoppling (mobil)</span><input id="sHaptics" type="checkbox"></label>
+    <label class="toggle-row" style="margin-bottom:14px;"><span>Reducerad rörelse</span><input id="sReduced" type="checkbox"></label>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+      <button id="btnExport" class="btn-soft" type="button">Exportera JSON</button>
+      <button id="btnImport" class="btn-soft" type="button">Importera JSON</button>
+      <button id="btnResetDemo" class="btn-soft" type="button">Återställ demo</button>
+      <button id="btnClearBoxes" class="btn-soft" type="button" style="color:var(--danger);">Töm alla lådor</button>
+    </div>
+    <input id="fileImport" type="file" accept=".json,application/json" style="display:none">
+    <div id="settingsStatus" style="font-size:13px;color:var(--green);font-weight:700;text-align:center;min-height:18px;margin-bottom:10px;"></div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <button id="btnSettingsSave" class="btn-orange" type="button">Spara &amp; stäng</button>
+      <button id="btnSettingsClose" class="btn-soft" type="button">Stäng</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var STORAGE_KEY = "flyttlotsen_7_0_state";
+  var DEFAULT_DATA = {"version":"7.0","projectName":"Flytt: Södermalm","viewMode":"3d","selectedBoxId":"box-k07","settings":{"haptics":true,"reducedMotion":false},"rooms":[{"id":"r-kok","name":"Kök"},{"id":"r-vard","name":"Vardagsrum"},{"id":"r-sov","name":"Sovrum"},{"id":"r-hall","name":"Hallen"},{"id":"r-bad","name":"Badrum"},{"id":"r-forr","name":"Förråd"}],"boxes":[{"id":"box-k07","code":"K-07","room":"Kök","contents":"Kaffebryggare, kaffefilter och termos","itemCount":12,"delivered":false,"deliveredAt":null},{"id":"box-k02","code":"K-02","room":"Kök","contents":"Tallrikar, vinglas och bestick","itemCount":24,"delivered":true,"deliveredAt":"10:05"},{"id":"box-v01","code":"V-01","room":"Vardagsrum","contents":"Böcker, ljusstakar och kuddar","itemCount":16,"delivered":true,"deliveredAt":"10:12"},{"id":"box-s04","code":"S-04","room":"Sovrum","contents":"Sängkläder och vintertäcken","itemCount":9,"delivered":false,"deliveredAt":null},{"id":"box-h01","code":"H-01","room":"Hallen","contents":"Skor, halsdukar och nyckelskåp","itemCount":11,"delivered":true,"deliveredAt":"09:50"},{"id":"box-b03","code":"B-03","room":"Badrum","contents":"Handdukar och necessärer","itemCount":6,"delivered":false,"deliveredAt":null}],"checklist":[{"id":"c1","text":"Boka hiss och flyttbil kl. 09:00","done":true},{"id":"c2","text":"Märk alla ömtåliga kökslådor med K-kod","done":true},{"id":"c3","text":"Leverera K-07 (Kaffebryggare) först till nya köket","done":false},{"id":"c4","text":"Lämna över nycklar efter slutbesiktning","done":false}]};
+  var state = null;
+  var undoStack = [];
+  var searchQuery = "";
+  var zoomLevel = 1;
+  var panX = 0, panY = 0;
+  var dragging = false, dragStartX = 0, dragStartY = 0;
+  var lastActionTs = 0;
+  var feedbackTimer = null;
+
+  function deepClone(o) { return JSON.parse(JSON.stringify(o)); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function(c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function guard() { var n = Date.now(); if (n - lastActionTs < 240) return false; lastActionTs = n; return true; }
+  function haptic(ms) { try { if (state && state.settings && state.settings.haptics && navigator.vibrate) navigator.vibrate(ms || 12); } catch(_) {} }
+
+  function migratePayload(raw) {
+    var src = deepClone(raw || {});
+    var roomsRaw = Array.isArray(src.rooms) ? src.rooms : (Array.isArray(src.rum) ? src.rum : DEFAULT_DATA.rooms);
+    var rooms = roomsRaw.map(function(r, idx) {
+      return typeof r === "string" ? { id: "r-" + idx, name: r } : { id: String(r.id || ("r-" + idx)), name: String(r.name || r.namn || ("Rum " + (idx + 1))) };
+    });
+    var boxesRaw = Array.isArray(src.boxes) ? src.boxes : (Array.isArray(src.lador) ? src.lador : []);
+    var boxes = boxesRaw.map(function(b, idx) {
+      var code = String(b.code || b.kod || ("L-" + String(idx + 1).padStart(2, "0"))).toUpperCase();
+      return {
+        id: String(b.id || ("box-" + idx)),
+        code: code,
+        room: String(b.room || b.rum || (rooms[0] ? rooms[0].name : "Kök")),
+        contents: String(b.contents || b.innehall || "Flyttsaker"),
+        itemCount: Math.max(1, parseInt(b.itemCount || b.antal || 5, 10) || 5),
+        delivered: Boolean(b.delivered || b.levererad),
+        deliveredAt: b.deliveredAt || null
+      };
+    });
+    var sObj = src.settings || {};
+    return {
+      version: "7.0",
+      projectName: String(src.projectName || src.projekt || DEFAULT_DATA.projectName),
+      viewMode: src.viewMode === "2d" ? "2d" : "3d",
+      selectedBoxId: (src.selectedBoxId && boxes.some(function(b) { return b.id === src.selectedBoxId; })) ? src.selectedBoxId : (boxes[0] ? boxes[0].id : null),
+      settings: { haptics: sObj.haptics !== undefined ? Boolean(sObj.haptics) : true, reducedMotion: Boolean(sObj.reducedMotion) },
+      rooms: rooms,
+      boxes: boxes,
+      checklist: Array.isArray(src.checklist) ? src.checklist : deepClone(DEFAULT_DATA.checklist)
+    };
+  }
+  window.__flyttlotsenMigrate = migratePayload;
+
+  function showStorageBanner() { document.getElementById("storageBanner").classList.add("visible"); }
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) { state = migratePayload(JSON.parse(raw)); return; }
+    } catch(_) { showStorageBanner(); }
+    state = deepClone(DEFAULT_DATA);
+  }
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      document.getElementById("storageBanner").classList.remove("visible");
+    } catch(_) { showStorageBanner(); }
+  }
+
+  function showFeedback(type, msg, showUndo) {
+    ["deskFeedback", "mobFeedback"].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.className = "feedback-banner visible " + type;
+      el.innerHTML = '<span>' + esc(msg) + '</span>' + (showUndo && undoStack.length ? '<button type="button" class="btn-soft" style="min-height:32px;padding:4px 10px;font-size:12px;" onclick="window.__flyUndo()">↶ Ångra</button>' : '');
+    });
+  }
+
+  function matchingBoxes() {
+    var q = searchQuery.trim().toLowerCase();
+    if (!q) return state.boxes;
+    return state.boxes.filter(function(b) {
+      return b.code.toLowerCase().includes(q) || b.room.toLowerCase().includes(q) || b.contents.toLowerCase().includes(q);
+    });
+  }
+
+  // Dynamic Isometric 3D & 2D SVG Floor Plan Builder
+  function buildFloorPlanSvg(svgId, isMini) {
+    var svg = document.getElementById(svgId);
+    if (!svg) return;
+    var matches = matchingBoxes();
+    var hasQuery = searchQuery.trim().length > 0;
+    var spotlightRooms = {};
+    var spotlightBoxIds = {};
+    if (hasQuery) {
+      matches.forEach(function(b) { spotlightRooms[b.room] = true; spotlightBoxIds[b.id] = true; });
+    } else if (state.selectedBoxId) {
+      var sb = state.boxes.find(function(b) { return b.id === state.selectedBoxId; });
+      if (sb) { spotlightBoxIds[sb.id] = true; }
+    }
+
+    var mode = state.viewMode || "3d";
+    var rooms = state.rooms;
+    var cols = 3;
+    var out = [];
+
+    if (mode === "3d") {
+      var tileW = 204, tileH = 112, wallH = 26;
+      var originX = 330, originY = 74;
+      function iso(gx, gy) {
+        return [originX + (gx - gy) * (tileW / 2), originY + (gx + gy) * (tileH / 2)];
+      }
+      out.push('<defs><linearGradient id="wallL" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E7DFD7"/><stop offset="100%" stop-color="#D6CBC1"/></linearGradient><linearGradient id="wallR" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#DDD4CB"/><stop offset="100%" stop-color="#C8BCB0"/></linearGradient><linearGradient id="boxTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E8BE90"/><stop offset="100%" stop-color="#CF9962"/></linearGradient></defs>');
+
+      var layerWalls = [], layerFloors = [], layerBoxes = [], layerPins = [];
+      rooms.forEach(function(r, idx) {
+        var gx = idx % cols, gy = Math.floor(idx / cols);
+        var p0 = iso(gx, gy), p1 = iso(gx + 1, gy), p2 = iso(gx + 1, gy + 1), p3 = iso(gx, gy + 1);
+        var cx = (p0[0] + p2[0]) / 2, cy = (p0[1] + p2[1]) / 2;
+        var isSpot = Boolean(spotlightRooms[r.name]);
+        var floorFill = r.name === "Badrum" ? "#EAEFF3" : (r.name === "Kök" ? "#F9EFE5" : "#F3E8DC");
+        var cls = 'iso-room' + (isSpot ? ' spotlight' : '');
+
+        // Back walls only on outer back edges (gy === 0 or gx === 0) so interior never occludes rooms
+        var wH = (gy === 0 || gx === 0) ? 36 : 16;
+        var wHtml = '<g class="' + cls + '" data-room="' + esc(r.name) + '">';
+        if (gx === 0) {
+          wHtml += '<polygon class="room-wall-l" points="' + p0[0] + ',' + (p0[1] - wH) + ' ' + p3[0] + ',' + (p3[1] - wH) + ' ' + p3[0] + ',' + p3[1] + ' ' + p0[0] + ',' + p0[1] + '" fill="url(#wallL)" stroke="#8C8278" stroke-width="1"/>';
+        }
+        if (gy === 0) {
+          wHtml += '<polygon class="room-wall-r" points="' + p0[0] + ',' + (p0[1] - wH) + ' ' + p1[0] + ',' + (p1[1] - wH) + ' ' + p1[0] + ',' + p1[1] + ' ' + p0[0] + ',' + p0[1] + '" fill="url(#wallR)" stroke="#8C8278" stroke-width="1"/>';
+        }
+        wHtml += '</g>';
+        layerWalls.push(wHtml);
+
+        var fHtml = '<g class="' + cls + '" data-room="' + esc(r.name) + '">';
+        fHtml += '<polygon class="room-floor" points="' + p0[0] + ',' + p0[1] + ' ' + p1[0] + ',' + p1[1] + ' ' + p2[0] + ',' + p2[1] + ' ' + p3[0] + ',' + p3[1] + '" fill="' + floorFill + '" stroke="' + (isSpot ? '#EA580C' : '#A89E94') + '" stroke-width="' + (isSpot ? '2.6' : '1.5') + '"/>';
+        if (r.name === "Kök") {
+          fHtml += '<polygon points="' + (p0[0] + 12) + ',' + (p0[1] + 7) + ' ' + (p1[0] - 12) + ',' + (p1[1] - 5) + ' ' + (p1[0] - 28) + ',' + (p1[1] + 5) + ' ' + (p0[0] - 4) + ',' + (p0[1] + 17) + '" fill="#D9A97E" stroke="#8C6239" stroke-width="1"/>';
+        } else if (r.name === "Vardagsrum") {
+          fHtml += '<ellipse cx="' + cx + '" cy="' + (cy + 8) + '" rx="34" ry="17" fill="#E6DFD6" stroke="#C6BCB2" stroke-width="1"/>';
+        } else if (r.name === "Sovrum") {
+          fHtml += '<polygon points="' + (cx - 24) + ',' + (cy - 4) + ' ' + (cx + 14) + ',' + (cy - 22) + ' ' + (cx + 36) + ',' + (cy - 10) + ' ' + (cx - 2) + ',' + (cy + 8) + '" fill="#E6DFD7" stroke="#A89F96" stroke-width="1"/>';
+        }
+        // Clean pill label inside room floor (unobstructed!)
+        fHtml += '<rect x="' + (cx - 38) + '" y="' + (p2[1] - 26) + '" width="76" height="17" rx="8.5" fill="' + (isSpot ? '#EA580C' : 'rgba(255,255,255,0.88)') + '" stroke="' + (isSpot ? '#EA580C' : '#D6CBC1') + '" stroke-width="0.8"/>';
+        fHtml += '<text x="' + cx + '" y="' + (p2[1] - 14.5) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="' + (isSpot ? '#FFFFFF' : '#44403C') + '">' + esc(r.name) + '</text>';
+        fHtml += '</g>';
+        layerFloors.push(fHtml);
+
+        var roomBoxes = state.boxes.filter(function(b) { return b.room === r.name; });
+        roomBoxes.forEach(function(b, bi) {
+          var bx = cx - 24 + (bi % 2) * 46;
+          var by = cy - 8 + Math.floor(bi / 2) * 20;
+          var isBSpot = Boolean(spotlightBoxIds[b.id]);
+          var bw = 22, bh = 12, bd = 19;
+          var bHtml = '<g class="iso-box' + (isBSpot ? ' spotlight' : '') + (b.delivered ? ' deliver-pulse' : '') + '" data-box-id="' + esc(b.id) + '">';
+          bHtml += '<polygon points="' + bx + ',' + (by - bd) + ' ' + (bx + bw) + ',' + (by - bd + bh) + ' ' + bx + ',' + (by - bd + bh * 2) + ' ' + (bx - bw) + ',' + (by - bd + bh) + '" fill="url(#boxTop)" stroke="#8B5A2B" stroke-width="1"/>';
+          bHtml += '<polygon points="' + (bx - bw) + ',' + (by - bd + bh) + ' ' + bx + ',' + (by - bd + bh * 2) + ' ' + bx + ',' + (by + bh * 2) + ' ' + (bx - bw) + ',' + (by + bh) + '" fill="#C78F57" stroke="#8B5A2B" stroke-width="1"/>';
+          bHtml += '<polygon points="' + (bx + bw) + ',' + (by - bd + bh) + ' ' + bx + ',' + (by - bd + bh * 2) + ' ' + bx + ',' + (by + bh * 2) + ' ' + (bx + bw) + ',' + (by + bh) + '" fill="#A97441" stroke="#8B5A2B" stroke-width="1"/>';
+          bHtml += '<rect x="' + (bx - 14) + '" y="' + (by - 1) + '" width="28" height="13" rx="3.5" fill="' + (b.delivered ? '#16A34A' : '#EA580C') + '"/>';
+          bHtml += '<text x="' + bx + '" y="' + (by + 8.5) + '" text-anchor="middle" font-size="8.5" font-weight="800" fill="#FFFFFF">' + esc(b.code) + '</text></g>';
+          layerBoxes.push(bHtml);
+
+          if (isBSpot) {
+            var pinCol = b.delivered ? "#16A34A" : "#EA580C";
+            layerPins.push('<g class="pin-pulse"><circle cx="' + bx + '" cy="' + (by - 38) + '" r="18" fill="' + pinCol + '" stroke="#fff" stroke-width="2.5"/><polygon points="' + (bx - 6) + ',' + (by - 22) + ' ' + (bx + 6) + ',' + (by - 22) + ' ' + bx + ',' + (by - 13) + '" fill="' + pinCol + '"/><text x="' + bx + '" y="' + (by - 34) + '" text-anchor="middle" font-size="10.5" font-weight="900" fill="#FFFFFF">' + esc(b.code) + '</text></g>');
+          }
+        });
+      });
+      out.push(layerWalls.join("") + layerFloors.join("") + layerBoxes.join("") + layerPins.join(""));
+    } else {
+      // Crisp 2D Architectural Top-Down Floor Plan
+      var rw = 190, rh = 148, gap = 14, sx = 46, sy = 44;
+      rooms.forEach(function(r, idx) {
+        var c = idx % cols, rwIdx = Math.floor(idx / cols);
+        var x = sx + c * (rw + gap), y = sy + rwIdx * (rh + gap);
+        var isSpot = Boolean(spotlightRooms[r.name]);
+        var roomBoxes = state.boxes.filter(function(b) { return b.room === r.name; });
+        out.push('<g class="iso-room' + (isSpot ? ' spotlight' : '') + '" data-room="' + esc(r.name) + '">');
+        out.push('<rect class="room-floor" x="' + x + '" y="' + y + '" width="' + rw + '" height="' + rh + '" rx="12" fill="' + (isSpot ? '#FFEDD5' : '#F6F1EB') + '" stroke="' + (isSpot ? '#EA580C' : '#A89F96') + '" stroke-width="' + (isSpot ? '3' : '2') + '"/>');
+        out.push('<text x="' + (x + 14) + '" y="' + (y + 24) + '" font-size="13" font-weight="800" fill="' + (isSpot ? '#C2410C' : '#44403C') + '">' + esc(r.name) + '</text>');
+        roomBoxes.forEach(function(b, bi) {
+          var bx = x + 16 + (bi % 2) * 84;
+          var by = y + 40 + Math.floor(bi / 2) * 44;
+          var isBSpot = Boolean(spotlightBoxIds[b.id]);
+          out.push('<g class="iso-box' + (isBSpot ? ' spotlight' : '') + '" data-box-id="' + esc(b.id) + '">');
+          out.push('<rect x="' + bx + '" y="' + by + '" width="72" height="34" rx="8" fill="' + (b.delivered ? '#16A34A' : '#EA580C') + '" stroke="#fff" stroke-width="' + (isBSpot ? '2.5' : '1') + '"/>');
+          out.push('<text x="' + (bx + 36) + '" y="' + (by + 21) + '" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">' + esc(b.code) + (b.delivered ? ' ✓' : '') + '</text>');
+          out.push('</g>');
+        });
+        out.push('</g>');
+      });
+    }
+
+    svg.innerHTML = out.join("");
+    svg.querySelectorAll(".iso-box").forEach(function(el) {
+      el.addEventListener("click", function(ev) {
+        ev.stopPropagation();
+        state.selectedBoxId = el.getAttribute("data-box-id");
+        saveState(); render(); haptic(10);
+      });
+    });
+    svg.querySelectorAll(".iso-room").forEach(function(el) {
+      el.addEventListener("click", function() {
+        var rName = el.getAttribute("data-room");
+        var first = state.boxes.find(function(b) { return b.room === rName; });
+        if (first) { state.selectedBoxId = first.id; saveState(); render(); }
+      });
+    });
+  }
+
+  function applyZoomTransform() {
+    var wrap = document.getElementById("mapSvgWrap");
+    if (wrap) wrap.style.transform = "translate(" + panX + "px," + panY + "px) scale(" + zoomLevel + ")";
+    var lbl = document.getElementById("zoomPct");
+    if (lbl) lbl.textContent = Math.round(zoomLevel * 100) + "%";
+  }
+
+  function deliverBox(boxId, fromScan) {
+    if (!guard()) return;
+    var box = state.boxes.find(function(b) { return b.id === boxId; });
+    if (!box) return;
+    if (box.delivered) {
+      showFeedback("warn", box.code + " är redan levererad — ingen dubbelräkning gjord.", false);
+      haptic(8);
+      return;
+    }
+    undoStack.push(deepClone(state));
+    box.delivered = true;
+    box.deliveredAt = new Date().toTimeString().slice(0, 5);
+    state.selectedBoxId = box.id;
+    haptic(22);
+    saveState();
+    render();
+    showFeedback("ok", "✓ " + box.code + " (" + box.room + ") markerad som levererad!", true);
+  }
+
+  function scanOrLookupCode(rawCode) {
+    var code = String(rawCode || "").trim().toUpperCase();
+    if (!code) { showFeedback("err", "Ange en lådkod (t.ex. K-07).", false); return; }
+    var box = state.boxes.find(function(b) { return b.code.toUpperCase() === code; });
+    if (!box) {
+      showFeedback("err", "Okänd lådkod: " + code + " — inga data ändrades.", false);
+      haptic(30);
+      return;
+    }
+    state.selectedBoxId = box.id;
+    if (box.delivered) {
+      showFeedback("warn", box.code + " är redan levererad — ingen dubbelräkning gjord.", false);
+      render();
+      return;
+    }
+    deliverBox(box.id, true);
+  }
+
+  function performUndo() {
+    if (!guard() || !undoStack.length) return;
+    state = undoStack.pop();
+    haptic(14);
+    saveState();
+    render();
+    showFeedback("warn", "↶ Senaste ändringen ångrad.", false);
+  }
+  window.__flyUndo = performUndo;
+
+  function renderDesktop() {
+    document.getElementById("projectPill").textContent = state.projectName;
+    var totalItems = state.boxes.reduce(function(a,b) { return a + b.itemCount; }, 0);
+    var deliveredCount = state.boxes.filter(function(b) { return b.delivered; }).length;
+    document.getElementById("mItemsCount").textContent = totalItems + " saker";
+    document.getElementById("mBoxesCount").textContent = state.boxes.length + " lådor";
+    document.getElementById("mDelivCount").textContent = deliveredCount + " levererade";
+
+    document.getElementById("btnMode3d").classList.toggle("active", state.viewMode === "3d");
+    document.getElementById("btnMode2d").classList.toggle("active", state.viewMode === "2d");
+
+    var emptyEl = document.getElementById("emptyState");
+    var mapCard = document.getElementById("mapCard");
+    if (!state.boxes.length) {
+      emptyEl.classList.add("visible"); mapCard.style.display = "none";
+    } else {
+      emptyEl.classList.remove("visible"); mapCard.style.display = "block";
+      buildFloorPlanSvg("floorPlanSvg", false);
+      applyZoomTransform();
+    }
+
+    var matches = matchingBoxes();
+    document.getElementById("hitCount").textContent = matches.length + (matches.length === 1 ? " träff" : " träffar");
+    document.getElementById("searchClear").classList.toggle("visible", searchQuery.length > 0);
+
+    var listEl = document.getElementById("boxList");
+    listEl.innerHTML = matches.map(function(b) {
+      var sel = b.id === state.selectedBoxId ? " selected" : "";
+      var del = b.delivered ? " delivered" : "";
+      return '<button type="button" class="box-row' + sel + del + '" data-id="' + esc(b.id) + '">' +
+        '<span class="box-code-pill">' + esc(b.code) + '</span>' +
+        '<span class="box-row-main"><div class="box-row-title">' + esc(b.contents) + '</div><div class="box-row-sub">' + esc(b.room) + ' · ' + (b.delivered ? '✓ Levererad' : 'Ej levererad') + '</div></span>' +
+      '</button>';
+    }).join("") || '<div style="font-size:13px;color:var(--muted);padding:10px 4px;">Inga lådor matchar sökningen.</div>';
+
+    listEl.querySelectorAll(".box-row").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        state.selectedBoxId = btn.dataset.id; saveState(); render();
+      });
+    });
+
+    // Inspector
+    var selBox = state.boxes.find(function(b) { return b.id === state.selectedBoxId; }) || matches[0] || state.boxes[0];
+    var insp = document.getElementById("inspector");
+    if (!selBox) { insp.style.display = "none"; }
+    else {
+      insp.style.display = "flex";
+      state.selectedBoxId = selBox.id;
+      document.getElementById("inspCode").textContent = selBox.code + " · " + selBox.room;
+      var stPill = document.getElementById("inspStatus");
+      stPill.textContent = selBox.delivered ? ("✓ Levererad " + (selBox.deliveredAt || "")) : "Ej levererad";
+      stPill.className = "status-pill" + (selBox.delivered ? " delivered" : "");
+      document.getElementById("inspContents").textContent = selBox.contents + " (" + selBox.itemCount + " saker)";
+
+      var selRoom = document.getElementById("inspRoomSelect");
+      selRoom.innerHTML = state.rooms.map(function(r) {
+        return '<option value="' + esc(r.name) + '"' + (r.name === selBox.room ? ' selected' : '') + '>' + esc(r.name) + '</option>';
+      }).join("");
+
+      var btnDel = document.getElementById("btnDeliverDesktop");
+      if (selBox.delivered) {
+        btnDel.className = "btn-green";
+        btnDel.textContent = "✓ Levererad";
+      } else {
+        btnDel.className = "btn-orange";
+        btnDel.textContent = "✓ Markera levererad";
+      }
+      document.getElementById("btnUndoDesktop").style.display = undoStack.length ? "inline-flex" : "none";
+    }
+
+    // Secondary Views
+    document.getElementById("inventoryGrid").innerHTML = state.boxes.map(function(b) {
+      return '<div class="info-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span class="box-code-pill" style="background:' + (b.delivered ? 'var(--green)' : 'var(--orange)') + '">' + esc(b.code) + '</span><span class="status-pill' + (b.delivered ? ' delivered' : '') + '">' + (b.delivered ? 'Levererad' : 'Ej levererad') + '</span></div><div style="font-weight:700;font-size:14.5px;margin-bottom:4px;">' + esc(b.contents) + '</div><div style="font-size:13px;color:var(--muted);">Rum: <strong>' + esc(b.room) + '</strong> · ' + b.itemCount + ' saker</div></div>';
+    }).join("");
+
+    document.getElementById("deliveriesList").innerHTML = state.boxes.map(function(b) {
+      return '<div class="info-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;"><div><strong>' + esc(b.code) + '</strong> — ' + esc(b.contents) + '<div style="font-size:12.5px;color:var(--muted);">' + esc(b.room) + '</div></div><button type="button" class="' + (b.delivered ? 'btn-soft' : 'btn-orange') + '" style="width:auto;min-height:38px;padding:6px 14px;font-size:13px;" onclick="window.__flyDeliver(\'' + b.id + '\')">' + (b.delivered ? '✓ Klar' : 'Leverera') + '</button></div>';
+    }).join("");
+
+    document.getElementById("planList").innerHTML = state.checklist.map(function(c) {
+      return '<label class="info-card" style="display:flex;align-items:center;gap:12px;margin-bottom:8px;cursor:pointer;"><input type="checkbox" ' + (c.done ? 'checked' : '') + ' onchange="window.__flyCheck(\'' + c.id + '\')" style="width:20px;height:20px;accent-color:var(--orange);"><span style="' + (c.done ? 'text-decoration:line-through;color:var(--muted);' : 'font-weight:600;') + '">' + esc(c.text) + '</span></label>';
+    }).join("");
+
+    var pct = state.boxes.length ? Math.round((deliveredCount / state.boxes.length) * 100) : 0;
+    document.getElementById("statsPanel").innerHTML =
+      '<div class="cards-grid" style="margin-bottom:14px;"><div class="info-card"><div style="font-size:30px;font-weight:900;color:var(--orange);">' + pct + '%</div><div style="font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;">Levererat</div></div>' +
+      '<div class="info-card"><div style="font-size:30px;font-weight:900;">' + deliveredCount + ' / ' + state.boxes.length + '</div><div style="font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;">Lådor på plats</div></div>' +
+      '<div class="info-card"><div style="font-size:30px;font-weight:900;">' + state.rooms.length + '</div><div style="font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;">Aktiva rum</div></div></div>' +
+      '<div class="info-card"><h3 style="margin:0 0 12px;">Status per rum</h3>' + state.rooms.map(function(r) {
+        var rb = state.boxes.filter(function(b) { return b.room === r.name; });
+        var rd = rb.filter(function(b) { return b.delivered; }).length;
+        var rp = rb.length ? Math.round((rd / rb.length) * 100) : 0;
+        return '<div style="margin-bottom:10px;"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:4px;"><span>' + esc(r.name) + '</span><span>' + rd + '/' + rb.length + '</span></div><div style="height:8px;background:var(--soft);border-radius:999px;overflow:hidden;"><div style="height:100%;width:' + rp + '%;background:var(--orange);border-radius:999px;"></div></div></div>';
+      }).join("") + '</div>';
+  }
+
+  function renderMobile() {
+    var selBox = state.boxes.find(function(b) { return b.id === state.selectedBoxId; }) || state.boxes[0];
+    if (selBox) {
+      document.getElementById("mBoxLabelSvg").textContent = selBox.code;
+      document.getElementById("mBoxSubSvg").textContent = selBox.contents.split(",")[0].slice(0, 18);
+      document.getElementById("mBoxCode").textContent = selBox.code;
+      document.getElementById("mBoxContents").textContent = selBox.contents;
+      document.getElementById("mBoxRoom").textContent = selBox.room;
+      document.getElementById("mStep2").className = "m-step " + (selBox.delivered ? "done" : "active");
+      document.getElementById("mStep3").className = "m-step " + (selBox.delivered ? "done-green" : "");
+      document.getElementById("mLine2").className = "m-step-line" + (selBox.delivered ? " filled" : "");
+      document.getElementById("mDeliveredBanner").classList.toggle("visible", selBox.delivered);
+      document.getElementById("mBtnDeliver").style.display = selBox.delivered ? "none" : "inline-flex";
+      document.getElementById("mBtnUndo").style.display = undoStack.length ? "inline-flex" : "none";
+      var mSelRoom = document.getElementById("mRoomSelect");
+      mSelRoom.innerHTML = state.rooms.map(function(r) {
+        return '<option value="' + esc(r.name) + '"' + (r.name === selBox.room ? ' selected' : '') + '>' + esc(r.name) + '</option>';
+      }).join("");
+    }
+    buildFloorPlanSvg("mobFloorPlanSvg", true);
+    var matches = matchingBoxes();
+    document.getElementById("mSearchResults").innerHTML = matches.map(function(b) {
+      return '<button type="button" class="box-row' + (b.id === state.selectedBoxId ? ' selected' : '') + (b.delivered ? ' delivered' : '') + '" style="margin-bottom:8px;" onclick="window.__flyMobSelect(\'' + b.id + '\')"><span class="box-code-pill">' + esc(b.code) + '</span><span class="box-row-main"><div class="box-row-title">' + esc(b.contents) + '</div><div class="box-row-sub">' + esc(b.room) + ' · ' + (b.delivered ? '✓ Levererad' : 'Ej levererad') + '</div></span></button>';
+    }).join("");
+  }
+
+  function render() {
+    document.body.classList.toggle("reduced-motion", Boolean(state.settings.reducedMotion));
+    renderDesktop();
+    renderMobile();
+  }
+
+  window.__flyDeliver = function(id) { deliverBox(id, false); };
+  window.__flyCheck = function(id) {
+    var it = state.checklist.find(function(c) { return c.id === id; });
+    if (it) { it.done = !it.done; saveState(); render(); }
+  };
+  window.__flyMobSelect = function(id) {
+    state.selectedBoxId = id; saveState(); render(); switchMobTab("deliver");
+  };
+
+  // Desktop nav
+  document.querySelectorAll(".nav-item[data-view]").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      document.querySelectorAll(".nav-item").forEach(function(b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      document.querySelectorAll(".view-panel").forEach(function(p) { p.classList.remove("active"); });
+      document.getElementById("view-" + btn.dataset.view).classList.add("active");
+    });
+  });
+
+  // Mobile nav
+  function switchMobTab(v) {
+    document.querySelectorAll(".m-view").forEach(function(p) { p.classList.remove("active"); });
+    document.getElementById("mview-" + v).classList.add("active");
+    document.querySelectorAll(".m-nav-btn[data-mview]").forEach(function(b) { b.classList.toggle("active", b.dataset.mview === v); });
+  }
+  document.querySelectorAll(".m-nav-btn[data-mview]").forEach(function(btn) {
+    btn.addEventListener("click", function() { switchMobTab(btn.dataset.mview); haptic(8); });
+  });
+
+  // Search sync
+  function onSearch(val) {
+    searchQuery = val;
+    document.getElementById("searchInput").value = val;
+    document.getElementById("mSearchInput").value = val;
+    var m = matchingBoxes();
+    if (m.length && !m.some(function(b) { return b.id === state.selectedBoxId; })) state.selectedBoxId = m[0].id;
+    render();
+  }
+  document.getElementById("searchInput").addEventListener("input", function(e) { onSearch(e.target.value); });
+  document.getElementById("mSearchInput").addEventListener("input", function(e) { onSearch(e.target.value); });
+  document.getElementById("searchClear").addEventListener("click", function() { onSearch(""); });
+
+  // Zoom & Pan + 3D/2D
+  function setZoom(z) { zoomLevel = Math.max(0.75, Math.min(2.2, Math.round(z * 100) / 100)); applyZoomTransform(); }
+  document.getElementById("btnZoomIn").addEventListener("click", function() { setZoom(zoomLevel + 0.25); });
+  document.getElementById("btnZoomOut").addEventListener("click", function() { setZoom(zoomLevel - 0.25); });
+  document.getElementById("btnZoomReset").addEventListener("click", function() { zoomLevel = 1; panX = 0; panY = 0; applyZoomTransform(); });
+  document.getElementById("btnMode3d").addEventListener("click", function() { state.viewMode = "3d"; saveState(); render(); });
+  document.getElementById("btnMode2d").addEventListener("click", function() { state.viewMode = "2d"; saveState(); render(); });
+
+  var vp = document.getElementById("mapViewport");
+  vp.addEventListener("wheel", function(e) { e.preventDefault(); setZoom(zoomLevel + (e.deltaY < 0 ? 0.15 : -0.15)); }, { passive: false });
+  vp.addEventListener("mousedown", function(e) {
+    if (e.target.closest(".iso-box")) return;
+    dragging = true; dragStartX = e.clientX - panX; dragStartY = e.clientY - panY;
+    document.getElementById("mapSvgWrap").classList.add("dragging");
+  });
+  window.addEventListener("mousemove", function(e) {
+    if (!dragging) return;
+    panX = e.clientX - dragStartX; panY = e.clientY - dragStartY; applyZoomTransform();
+  });
+  window.addEventListener("mouseup", function() { dragging = false; document.getElementById("mapSvgWrap").classList.remove("dragging"); });
+
+  // Keyboard zoom shortcuts (+, -, 0)
+  document.addEventListener("keydown", function(e) {
+    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT") return;
+    if (e.key === "+" || e.key === "=") setZoom(zoomLevel + 0.25);
+    if (e.key === "-") setZoom(zoomLevel - 0.25);
+    if (e.key === "0") { zoomLevel = 1; panX = 0; panY = 0; applyZoomTransform(); }
+    if (e.key === "Escape") document.querySelectorAll(".modal-backdrop.open").forEach(function(m) { m.classList.remove("open"); });
+  });
+
+  // Deliver, Move Room, Undo, Scan
+  document.getElementById("btnDeliverDesktop").addEventListener("click", function() { deliverBox(state.selectedBoxId, false); });
+  document.getElementById("mBtnDeliver").addEventListener("click", function() { deliverBox(state.selectedBoxId, false); });
+  document.getElementById("btnUndoDesktop").addEventListener("click", performUndo);
+  document.getElementById("mBtnUndo").addEventListener("click", performUndo);
+
+  function moveSelectedRoom(newRoom) {
+    var box = state.boxes.find(function(b) { return b.id === state.selectedBoxId; });
+    if (!box || box.room === newRoom) return;
+    undoStack.push(deepClone(state));
+    box.room = newRoom;
+    saveState(); render();
+    showFeedback("ok", box.code + " flyttad till " + newRoom + ".", true);
+  }
+  document.getElementById("inspRoomSelect").addEventListener("change", function(e) { moveSelectedRoom(e.target.value); });
+  document.getElementById("mRoomSelect").addEventListener("change", function(e) { moveSelectedRoom(e.target.value); });
+
+  document.getElementById("btnDeskScan").addEventListener("click", function() {
+    var inp = document.getElementById("deskScanInput");
+    scanOrLookupCode(inp.value); inp.value = "";
+  });
+  document.getElementById("mBtnCodeSubmit").addEventListener("click", function() {
+    var inp = document.getElementById("mCodeInput");
+    scanOrLookupCode(inp.value); inp.value = "";
+  });
+  document.getElementById("mBtnCamera").addEventListener("click", function() {
+    showFeedback("warn", "Kameraskanning kräver fysisk telefonkamera — använd manuell kod nedan (t.ex. K-07).", false);
+  });
+
+  // Add Box Modal
+  function openAddBox() {
+    document.getElementById("bCode").value = "";
+    document.getElementById("bContents").value = "";
+    document.getElementById("bRoom").innerHTML = state.rooms.map(function(r) { return '<option value="' + esc(r.name) + '">' + esc(r.name) + '</option>'; }).join("");
+    document.getElementById("bCount").value = "8";
+    document.getElementById("boxFormErr").classList.remove("visible");
+    document.getElementById("addBoxModal").classList.add("open");
+  }
+  document.getElementById("btnAddBox").addEventListener("click", openAddBox);
+  document.getElementById("btnEmptyAdd").addEventListener("click", openAddBox);
+  document.getElementById("btnBoxCancel").addEventListener("click", function() { document.getElementById("addBoxModal").classList.remove("open"); });
+  document.getElementById("btnBoxSave").addEventListener("click", function() {
+    var code = document.getElementById("bCode").value.trim().toUpperCase();
+    var contents = document.getElementById("bContents").value.trim();
+    var count = parseInt(document.getElementById("bCount").value, 10);
+    var err = document.getElementById("boxFormErr");
+    if (!code || !contents) { err.textContent = "Ange både lådkod (t.ex. K-09) och innehåll."; err.classList.add("visible"); return; }
+    if (!Number.isFinite(count) || count < 1) { err.textContent = "Antal saker måste vara minst 1."; err.classList.add("visible"); return; }
+    undoStack.push(deepClone(state));
+    var nb = { id: "box-" + Date.now(), code: code, room: document.getElementById("bRoom").value, contents: contents, itemCount: count, delivered: false, deliveredAt: null };
+    state.boxes.push(nb); state.selectedBoxId = nb.id;
+    document.getElementById("addBoxModal").classList.remove("open");
+    saveState(); render();
+  });
+
+  // Settings Modal
+  function openSettings() {
+    document.getElementById("sProj").value = state.projectName;
+    document.getElementById("sHaptics").checked = Boolean(state.settings.haptics);
+    document.getElementById("sReduced").checked = Boolean(state.settings.reducedMotion);
+    document.getElementById("settingsStatus").textContent = "";
+    document.getElementById("settingsModal").classList.add("open");
+  }
+  document.getElementById("btnSettingsTop").addEventListener("click", openSettings);
+  document.getElementById("navSettings").addEventListener("click", openSettings);
+  document.getElementById("mBtnMenu").addEventListener("click", openSettings);
+  document.getElementById("mNavSettings").addEventListener("click", openSettings);
+  document.getElementById("btnSettingsClose").addEventListener("click", function() { document.getElementById("settingsModal").classList.remove("open"); });
+  document.getElementById("btnSettingsSave").addEventListener("click", function() {
+    state.projectName = document.getElementById("sProj").value.trim() || state.projectName;
+    state.settings.haptics = document.getElementById("sHaptics").checked;
+    state.settings.reducedMotion = document.getElementById("sReduced").checked;
+    document.getElementById("settingsModal").classList.remove("open");
+    saveState(); render();
+  });
+
+  function downloadJson(name) {
+    var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    var u = URL.createObjectURL(blob); var a = document.createElement("a"); a.href = u; a.download = name; a.click();
+    setTimeout(function() { URL.revokeObjectURL(u); }, 1000);
+  }
+  document.getElementById("btnExport").addEventListener("click", function() { downloadJson("flyttlotsen-7.0-export.json"); document.getElementById("settingsStatus").textContent = "✓ Exporterad."; });
+  document.getElementById("btnDownloadBackup").addEventListener("click", function() { downloadJson("flyttlotsen-filkopia.json"); });
+  document.getElementById("btnImport").addEventListener("click", function() { document.getElementById("fileImport").click(); });
+  document.getElementById("fileImport").addEventListener("change", function(e) {
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function() {
+      try { undoStack.push(deepClone(state)); state = migratePayload(JSON.parse(String(r.result))); saveState(); render(); document.getElementById("settingsStatus").textContent = "✓ Importerad & migrerad till 7.0."; }
+      catch(_) { document.getElementById("settingsStatus").textContent = "⚠ Ogiltig JSON-fil."; }
+    };
+    r.readAsText(f);
+  });
+  document.getElementById("btnResetDemo").addEventListener("click", function() { state = deepClone(DEFAULT_DATA); searchQuery = ""; saveState(); render(); document.getElementById("settingsModal").classList.remove("open"); });
+  document.getElementById("btnEmptyDemo").addEventListener("click", function() { state = deepClone(DEFAULT_DATA); saveState(); render(); });
+  document.getElementById("btnClearBoxes").addEventListener("click", function() { undoStack.push(deepClone(state)); state.boxes = []; state.selectedBoxId = null; saveState(); render(); document.getElementById("settingsModal").classList.remove("open"); });
+
+  document.querySelectorAll(".modal-backdrop").forEach(function(m) {
+    m.addEventListener("click", function(e) { if (e.target === m) m.classList.remove("open"); });
+  });
+
+  loadState();
+
+  function ensureCleaningList() {
+    if (!Array.isArray(state.cleaning) || !state.cleaning.length) {
+      state.cleaning = [
+        { id: "cl1", area: "Kök", text: "Ugn, plåtar, fläktfilter, kyl/frys avfrostad & skåp torkade", done: false },
+        { id: "cl2", area: "Badrum", text: "Golvbrunn rensad, kakel avkalkat, speglar & skåp rengjorda", done: false },
+        { id: "cl3", area: "Fönster", text: "Samtliga fönster putsade in- och utvändigt samt karmar torkade", done: false },
+        { id: "cl4", area: "Rum & golv", text: "Garderober, lister, dörrar, element och golv våttorkade", done: false },
+        { id: "cl5", area: "Besiktning", text: "Nycklar, taggar, mätarställning (el/vatten) & skriftligt protokoll", done: false }
+      ];
+    }
+  }
+  function updateRutCalc() {
+    var mW = Math.max(0, Number(document.getElementById("rutMoveWork").value) || 0);
+    var cW = Math.max(0, Number(document.getElementById("rutCleanWork").value) || 0);
+    var mat = Math.max(0, Number(document.getElementById("rutMaterial").value) || 0);
+    var persons = Math.max(1, Number(document.getElementById("rutPersons").value) || 1);
+    var cap = persons * 75000;
+    var workTotal = mW + cW;
+    var rutDeduct = Math.min(Math.round(workTotal * 0.5), cap);
+    var grandTotal = workTotal + mat;
+    var toPay = grandTotal - rutDeduct;
+    var box = document.getElementById("rutResultBox");
+    if (box) {
+      box.innerHTML =
+        '<div class="rut-kpi"><span style="font-size:12px;color:var(--muted);">Bruttokostnad</span><strong>' + grandTotal.toLocaleString("sv-SE") + ' kr</strong></div>' +
+        '<div class="rut-kpi"><span style="font-size:12px;color:var(--muted);">RUT-avdrag (50 %)</span><strong>− ' + rutDeduct.toLocaleString("sv-SE") + ' kr</strong></div>' +
+        '<div class="rut-kpi" style="background:#ecfdf5;border-color:#a7f3d0;"><span style="font-size:12px;color:#065f46;">Att betala efter RUT</span><strong style="color:#047857;">' + toPay.toLocaleString("sv-SE") + ' kr</strong></div>';
+    }
+  }
+  function renderCleaningAndLabels() {
+    ensureCleaningList();
+    var done = state.cleaning.filter(function(c) { return c.done; }).length;
+    var prog = document.getElementById("cleanProgress");
+    if (prog) prog.textContent = done + " / " + state.cleaning.length + " klara";
+    var list = document.getElementById("cleanChecklist");
+    if (list) {
+      list.innerHTML = state.cleaning.map(function(c) {
+        return '<label style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:#fff;cursor:pointer;">' +
+          '<input type="checkbox" data-clean-id="' + esc(c.id) + '" ' + (c.done ? "checked" : "") + ' style="width:20px;height:20px;margin-top:2px;">' +
+          '<span><strong>' + esc(c.area) + ':</strong> ' + esc(c.text) + '</span></label>';
+      }).join("");
+      list.querySelectorAll("input[data-clean-id]").forEach(function(cb) {
+        cb.addEventListener("change", function() {
+          var item = state.cleaning.find(function(x) { return x.id === cb.dataset.cleanId; });
+          if (item) { item.done = cb.checked; saveState(); renderCleaningAndLabels(); }
+        });
+      });
+    }
+    var sheet = document.getElementById("printLabelsSheet");
+    if (sheet) {
+      sheet.innerHTML = state.boxes.map(function(b) {
+        return '<div class="box-label-card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:8px;">' +
+          '<span class="box-label-code">' + esc(b.code) + '</span>' +
+          '<span style="font-size:16px;font-weight:800;padding:4px 10px;border:1.5px solid #111;border-radius:6px;">' + esc(b.room) + '</span></div>' +
+          '<div style="font-size:15px;font-weight:700;margin-bottom:6px;">' + esc(b.contents) + '</div>' +
+          '<div style="font-size:12px;color:#444;">Antal saker: ' + b.itemCount + ' · Projekt: ' + esc(state.projectName) + '</div></div>';
+      }).join("");
+    }
+  }
+  ["rutMoveWork", "rutCleanWork", "rutMaterial", "rutPersons"].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener("input", updateRutCalc);
+    if (el) el.addEventListener("change", updateRutCalc);
+  });
+  var btnPL = document.getElementById("btnPrintBoxLabels");
+  if (btnPL) btnPL.addEventListener("click", function() {
+    renderCleaningAndLabels();
+    document.body.classList.add("printing-labels");
+    window.print();
+    setTimeout(function() { document.body.classList.remove("printing-labels"); }, 500);
+  });
+  updateRutCalc();
+  renderCleaningAndLabels();
+  render();
+})();
+</script>
+</body>
+</html>
