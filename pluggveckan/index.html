@@ -33,6 +33,7 @@
   --shadow-glow: 0 18px 50px rgba(4, 6, 20, 0.65), 0 0 0 1px rgba(167, 139, 250, 0.14);
   --shadow-btn: 0 8px 24px rgba(139, 92, 246, 0.38);
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -83,14 +84,12 @@ html, body {
   .star, .nebula-blob, .node-halo, .view-enter, .focus-spark, .toast, .modal-card {
     animation: none !important; transition: none !important;
   }
-  .flashcard-box { transition: none !important; }
 }
 body.reduced-motion .star,
 body.reduced-motion .nebula-blob,
 body.reduced-motion .node-halo,
 body.reduced-motion .view-enter,
-body.reduced-motion .focus-spark,
-body.reduced-motion .flashcard-box {
+body.reduced-motion .focus-spark {
   animation: none !important; transition: none !important;
 }
 
@@ -324,27 +323,64 @@ body.reduced-motion .flashcard-box {
   background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(167, 139, 250, 0.25);
 }
 
-.flashcard-stage { perspective: 1100px; width: 100%; max-width: 440px; margin: 0 auto; }
-.flashcard-box {
-  position: relative; width: 100%; min-height: 290px; cursor: pointer;
-  transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); border-radius: 22px;
+.photos-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.filter-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 7px 14px;
+  border-radius: var(--radius-pill); border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04); color: var(--text-muted);
+  font: inherit; font-size: 0.84rem; font-weight: 600; cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
-.flashcard-box.flipped { transform: rotateY(180deg); }
-.flashcard-face {
-  position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
-  border-radius: 22px; padding: 24px 22px 64px; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; text-align: center; overflow: hidden;
-  background: linear-gradient(180deg, #f3efff 0%, #e4dcff 64%, #c9b9f9 100%);
-  color: #17153b; border: 1px solid rgba(255, 255, 255, 0.72);
-  box-shadow: 0 20px 44px rgba(5, 7, 25, 0.55), inset 0 1px 0 rgba(255,255,255,0.9);
+.chip:hover { background: rgba(167, 139, 250, 0.14); color: var(--text); }
+.chip.active {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.42), rgba(103, 232, 249, 0.18));
+  border-color: rgba(196, 181, 253, 0.65); color: #ffffff;
 }
-.flashcard-face.back { transform: rotateY(180deg); background: linear-gradient(180deg, #eefcff 0%, #ddd6fe 65%, #c4b5fd 100%); }
-.flashcard-mountain { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 68px; pointer-events: none; }
-.flashcard-q { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; color: #17153b; position: relative; z-index: 1; }
-.flashcard-a { font-size: 2.1rem; font-weight: 800; font-family: Georgia, "Times New Roman", serif; font-style: italic; color: #2e1065; margin-top: 8px; position: relative; z-index: 1; }
-.flashcard-hint { font-size: 0.82rem; color: #4c3f7a; margin-top: 12px; position: relative; z-index: 1; }
-.flashcard-ratings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
-.flashcard-ratings .btn { min-height: 48px; border-radius: 14px; }
+.photo-dropzone {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  padding: 20px 16px; border-radius: var(--radius-lg);
+  border: 1.5px dashed rgba(167, 139, 250, 0.48); background: rgba(139, 92, 246, 0.08);
+  color: var(--text); text-align: center; cursor: pointer; transition: background 0.16s ease, border-color 0.16s ease;
+}
+.photo-dropzone:hover { background: rgba(139, 92, 246, 0.15); border-color: var(--cyan); }
+.photo-dropzone input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+.photo-card {
+  display: flex; flex-direction: column; border-radius: var(--radius-lg); overflow: hidden;
+  background: rgba(255, 255, 255, 0.045); border: 1px solid var(--border);
+  cursor: pointer; text-align: left; color: inherit; font: inherit; padding: 0;
+  transition: transform 0.15s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.photo-card:hover { transform: translateY(-2px); border-color: var(--border-strong); box-shadow: 0 12px 28px rgba(4, 6, 20, 0.45); }
+.photo-thumb-wrap { position: relative; width: 100%; aspect-ratio: 4 / 3; background: rgba(7, 10, 24, 0.8); overflow: hidden; }
+.photo-thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-card-body { padding: 11px 12px 13px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+.photo-sub-pill {
+  display: inline-flex; align-items: center; gap: 5px; align-self: flex-start;
+  font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: var(--radius-pill);
+  background: rgba(167, 139, 250, 0.18); color: var(--lavender-bright);
+}
+.photo-title { font-size: 0.94rem; font-weight: 700; line-height: 1.28; color: var(--text); word-break: break-word; }
+.photo-meta { font-size: 0.74rem; color: var(--text-dim); }
+.photo-note-preview {
+  font-size: 0.8rem; color: var(--text-muted); display: -webkit-box;
+  -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.lightbox-card { max-width: 680px; width: 100%; max-height: 92vh; overflow-y: auto; }
+.lightbox-img-wrap {
+  width: 100%; border-radius: 14px; overflow: hidden; background: rgba(4, 6, 20, 0.85);
+  border: 1px solid var(--border); margin: 12px 0; display: flex; justify-content: center;
+}
+.lightbox-img { max-width: 100%; max-height: 58vh; object-fit: contain; display: block; }
+@media (max-width: 640px) {
+  .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .photo-card-body { padding: 9px 10px 11px; }
+  .photo-title { font-size: 0.86rem; }
+}
+@media (max-width: 340px) {
+  .photo-grid { grid-template-columns: 1fr; }
+}
 
 .kmap-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(270px, 0.75fr); gap: 18px; align-items: start; }
 .kmap-canvas-card {
@@ -419,8 +455,9 @@ body.reduced-motion .flashcard-box {
 .empty-state { text-align: center; padding: 36px 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 
 .mobile-header {
-  display: none; align-items: center; justify-content: space-between; padding: 12px 16px;
-  background: rgba(9, 12, 30, 0.88); backdrop-filter: blur(14px);
+  display: none; align-items: center; justify-content: space-between;
+  padding: calc(12px + var(--safe-top)) 16px 12px;
+  background: rgba(9, 12, 30, 0.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 40;
 }
 .mobile-bottom-nav {
@@ -477,7 +514,10 @@ body.light-theme .btn { background: #eef1f8; color: #14192d; border-color: rgba(
 body.light-theme .btn-primary { background: linear-gradient(135deg, #5b47d6, #7c5dfa); color: #ffffff; border-color: transparent; }
 body.light-theme .nav-btn, body.light-theme .mob-nav-btn { color: #3a4468; }
 body.light-theme .nav-btn.active, body.light-theme .mob-nav-btn.active { color: #5b47d6; background: rgba(91, 71, 214, 0.1); }
-body.light-theme .agenda-item, body.light-theme .input, body.light-theme select { background: #f8f9fc; color: #14192d; border-color: rgba(20, 28, 58, 0.14); }
+body.light-theme .agenda-item, body.light-theme .input, body.light-theme select, body.light-theme textarea { background: #f8f9fc; color: #14192d; border-color: rgba(20, 28, 58, 0.14); }
+body.light-theme .photo-card, body.light-theme .chip { background: #ffffff; color: #14192d; border-color: rgba(20, 28, 58, 0.14); }
+body.light-theme .chip.active { background: #5b47d6; color: #ffffff; border-color: #5b47d6; }
+body.light-theme .photo-dropzone { background: #f3f0ff; color: #14192d; border-color: rgba(91, 71, 214, 0.45); }
 .exam-countdown-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 10px; }
 .exam-pill { padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border); background: rgba(255,255,255,0.03); display: flex; flex-direction: column; gap: 6px; }
 body.light-theme .exam-pill { background: #f8f9fc; }
@@ -552,10 +592,10 @@ body.light-theme .exam-pill { background: #f8f9fc; }
         <span>Fokuspass</span>
         <span class="nav-badge" id="navTimerBadge">25:00</span>
       </button>
-      <button class="nav-btn" data-view="flashcards">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10h10M7 14h6"/></svg>
-        <span>Flashcards</span>
-        <span class="nav-badge" id="navCardsBadge">6</span>
+      <button class="nav-btn" data-view="photos">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8a2 2 0 0 1 2-2h2.2l1.4-2h4.8l1.4 2H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        <span>Bilder</span>
+        <span class="nav-badge" id="navPhotosBadge">0</span>
       </button>
       <button class="nav-btn" data-view="kmap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="18" r="2"/><path d="M9.6 10.2L6.6 7.4M14.4 10.2l3-2.8M10 14.3l-2.6 3.2M14.2 14.2l2.4 2.4"/></svg>
@@ -636,9 +676,9 @@ body.light-theme .exam-pill { background: #f8f9fc; }
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="18" r="2"/></svg>
     <span>Karta</span>
   </button>
-  <button class="mob-nav-btn" data-view="flashcards">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10h10M7 14h6"/></svg>
-    <span>Kort</span>
+  <button class="mob-nav-btn" data-view="photos">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8a2 2 0 0 1 2-2h2.2l1.4-2h4.8l1.4 2H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8z"/><circle cx="12" cy="13" r="3.5"/></svg>
+    <span>Bilder</span>
   </button>
 </nav>
 
@@ -671,6 +711,28 @@ body.light-theme .exam-pill { background: #f8f9fc; }
       <button class="btn" onclick="closeMoreSheet();switchView('subjects')">📚 Mina ämnen</button>
       <button class="btn" onclick="closeMoreSheet();switchView('stats')">📊 Statistik &amp; framsteg</button>
       <button class="btn" onclick="closeMoreSheet();switchView('settings')">⚙️ Inställningar, import &amp; export</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-backdrop" id="photoLightboxModal" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+  <div class="modal-card lightbox-card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+      <div style="min-width:0">
+        <span class="photo-sub-pill" id="lightboxSubject"></span>
+        <h3 id="lightboxTitle" style="font-size:1.15rem;margin-top:6px;word-break:break-word"></h3>
+        <div id="lightboxDate" style="font-size:0.78rem;color:var(--text-dim);margin-top:2px"></div>
+      </div>
+      <button class="btn btn-sm btn-ghost" id="closePhotoLightbox" aria-label="Stäng bild">✕</button>
+    </div>
+    <div class="lightbox-img-wrap">
+      <img id="lightboxImg" class="lightbox-img" alt="">
+    </div>
+    <p id="lightboxNote" style="font-size:0.9rem;color:var(--text-muted);white-space:pre-wrap;margin-bottom:14px"></p>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-danger btn-sm" id="btnDeletePhoto">🗑 Ta bort bild</button>
+      <button class="btn btn-sm" id="btnCloseLightboxFoot">Stäng</button>
     </div>
   </div>
 </div>
@@ -713,14 +775,6 @@ body.light-theme .exam-pill { background: #f8f9fc; }
         { id: "s10", day: 5, subjectId: "math", title: "Matematik – repetition inför prov", topic: "Integraler", minutes: 30, done: false },
         { id: "s11", day: 6, subjectId: "phys", title: "Fysik – sammanfattning", topic: "Ellära", minutes: 25, done: false }
       ],
-      flashcards: [
-        { id: "fc1", subjectId: "math", topic: "Derivata", q: "Derivatan av x²?", a: "2x", note: "Potensregeln: d/dx (xⁿ) = n·xⁿ⁻¹", intervalDays: 1, ease: 2.5, reps: 1, nextDay: 4 },
-        { id: "fc2", subjectId: "math", topic: "Derivata", q: "Derivatan av sin(x)?", a: "cos(x)", note: "Trigonometrisk standardderivata", intervalDays: 2, ease: 2.5, reps: 2, nextDay: 5 },
-        { id: "fc3", subjectId: "math", topic: "Integraler", q: "Primitiv funktion till 3x²?", a: "x³ + C", note: "Glöm aldrig integrationskonstanten C", intervalDays: 3, ease: 2.5, reps: 2, nextDay: 6 },
-        { id: "fc4", subjectId: "phys", topic: "Rörelse & Kraft", q: "Newtons andra lag?", a: "F = m · a", note: "Resultanten av krafter = massa × acceleration", intervalDays: 1, ease: 2.5, reps: 1, nextDay: 4 },
-        { id: "fc5", subjectId: "phys", topic: "Ellära", q: "Ohms lag för spänning?", a: "U = R · I", note: "Spänning (V) = Resistans (Ω) × Ström (A)", intervalDays: 2, ease: 2.5, reps: 1, nextDay: 5 },
-        { id: "fc6", subjectId: "swe", topic: "Retorisk analys", q: "Vad innebär ethos i retorik?", a: "Trovärdighet", note: "Talarens karaktär, kompetens och förtroende", intervalDays: 3, ease: 2.5, reps: 2, nextDay: 6 }
-      ],
       timer: {
         sessionId: "s8",
         totalSec: 1500,
@@ -730,8 +784,7 @@ body.light-theme .exam-pill { background: #f8f9fc; }
       },
       lastCompletion: null,
       settings: { defaultMinutes: 25, haptics: true, reducedMotion: false },
-      selectedKmapNode: "math",
-      activeCardIndex: 0
+      selectedKmapNode: "math"
     };
   }
 
@@ -739,8 +792,15 @@ body.light-theme .exam-pill { background: #f8f9fc; }
   var undoStack = [];
   var currentView = window.innerWidth <= 980 ? "focus" : "home";
   var timerInterval = null;
-  var cardFlipped = false;
   var toastTimer = null;
+  var photosCache = [];
+  var activePhotoFilter = "all";
+  var activeLightboxId = null;
+  var addPhotoOpen = false;
+  var pendingPhotoFiles = [];
+  var MEDIA_DB_NAME = "pluggveckan_media_v1";
+  var MEDIA_STORE = "notes_images";
+  var MEDIA_FALLBACK_KEY = "pluggveckan_7_0_media_fallback";
 
   function loadState() {
     try {
@@ -761,8 +821,7 @@ body.light-theme .exam-pill { background: #f8f9fc; }
         schemaVersion: 7,
         settings: Object.assign({}, base.settings, data.settings || {}),
         timer: Object.assign({}, base.timer, data.timer || {}),
-        subjects: Array.isArray(data.subjects) && data.subjects.length ? data.subjects : base.subjects,
-        flashcards: Array.isArray(data.flashcards) && data.flashcards.length ? data.flashcards : base.flashcards
+        subjects: Array.isArray(data.subjects) && data.subjects.length ? data.subjects : base.subjects
       });
       if (merged.timer.running && merged.timer.lastTickAt) {
         var elapsed = Math.max(0, Math.floor((Date.now() - merged.timer.lastTickAt) / 1000));
@@ -1032,57 +1091,186 @@ body.light-theme .exam-pill { background: #f8f9fc; }
     pushUndo("Avslutade fokuspass");
     state.timer.running = false;
     state.timer.lastTickAt = null;
+    state.timer.remainingSec = state.timer.totalSec || 1500;
     var sess = state.sessions.find(function(s) { return s.id === state.timer.sessionId; }) || getNextOpenSession();
     if (sess) {
       sess.done = true;
       var sub = getSubject(sess.subjectId);
       sub.mastery = Math.min(100, (sub.mastery || 60) + 4);
-      var matchIdx = state.flashcards.findIndex(function(c) { return c.subjectId === sess.subjectId; });
-      if (matchIdx >= 0) state.activeCardIndex = matchIdx;
       state.lastCompletion = {
         sessionId: sess.id,
         subjectName: sub.name,
-        topic: sess.topic || sess.title,
-        nextRepDays: 3,
-        rated: false
+        topic: sess.topic || sess.title
       };
     }
-    cardFlipped = false;
     saveState();
     haptic([20, 40, 25]);
-    showToast("Pass klart! Bedöm ett repetitionskort nedan.", true);
-    switchView("flashcards");
+    showToast("Bra jobbat! Passet är avklarat.", true);
+    switchView("home");
   }
 
-  function rateFlashcard(quality) {
-    var card = state.flashcards[state.activeCardIndex];
-    if (!card) return;
-    pushUndo("Bedömde repetitionskort (" + quality + ")");
-    if (quality === "Svårt") {
-      card.intervalDays = 1;
-      card.ease = Math.max(1.3, (card.ease || 2.5) - 0.2);
-    } else if (quality === "Bra") {
-      card.intervalDays = Math.max(3, Math.round((card.intervalDays || 1) * 2));
-      card.reps = (card.reps || 0) + 1;
-    } else {
-      card.intervalDays = Math.max(5, Math.round((card.intervalDays || 1) * 3));
-      card.ease = Math.min(3.0, (card.ease || 2.5) + 0.15);
-      card.reps = (card.reps || 0) + 1;
+  function openMediaDB() {
+    return new Promise(function(resolve, reject) {
+      if (!window.indexedDB) { reject(new Error("no-idb")); return; }
+      try {
+        var req = window.indexedDB.open(MEDIA_DB_NAME, 1);
+        req.onupgradeneeded = function(e) {
+          var db = e.target.result;
+          if (!db.objectStoreNames.contains(MEDIA_STORE)) {
+            db.createObjectStore(MEDIA_STORE, { keyPath: "id" });
+          }
+        };
+        req.onsuccess = function() { resolve(req.result); };
+        req.onerror = function() { reject(req.error || new Error("idb-open-failed")); };
+      } catch (err) { reject(err); }
+    });
+  }
+
+  function readFallbackPhotos() {
+    try {
+      var raw = localStorage.getItem(MEDIA_FALLBACK_KEY);
+      var parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) { return []; }
+  }
+
+  function writeFallbackPhotos(arr) {
+    try { localStorage.setItem(MEDIA_FALLBACK_KEY, JSON.stringify(arr)); } catch (e) {}
+  }
+
+  function loadAllPhotos() {
+    return openMediaDB().then(function(db) {
+      return new Promise(function(resolve) {
+        try {
+          var tx = db.transaction(MEDIA_STORE, "readonly");
+          var req = tx.objectStore(MEDIA_STORE).getAll();
+          req.onsuccess = function() {
+            var rows = Array.isArray(req.result) ? req.result : [];
+            rows.sort(function(a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+            resolve(rows);
+          };
+          req.onerror = function() { resolve(readFallbackPhotos()); };
+        } catch (e) { resolve(readFallbackPhotos()); }
+      });
+    }).catch(function() {
+      var rows = readFallbackPhotos();
+      rows.sort(function(a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+      return rows;
+    });
+  }
+
+  function savePhotoRecord(rec) {
+    return openMediaDB().then(function(db) {
+      return new Promise(function(resolve, reject) {
+        var tx = db.transaction(MEDIA_STORE, "readwrite");
+        tx.objectStore(MEDIA_STORE).put(rec);
+        tx.oncomplete = function() { resolve(rec); };
+        tx.onerror = function() { reject(tx.error || new Error("idb-put-failed")); };
+      });
+    }).catch(function() {
+      var arr = readFallbackPhotos();
+      arr.unshift(rec);
+      writeFallbackPhotos(arr);
+      return rec;
+    });
+  }
+
+  function deletePhotoRecord(id) {
+    return openMediaDB().then(function(db) {
+      return new Promise(function(resolve, reject) {
+        var tx = db.transaction(MEDIA_STORE, "readwrite");
+        tx.objectStore(MEDIA_STORE).delete(id);
+        tx.oncomplete = function() { resolve(); };
+        tx.onerror = function() { reject(tx.error || new Error("idb-del-failed")); };
+      });
+    }).catch(function() {
+      var arr = readFallbackPhotos().filter(function(p) { return p.id !== id; });
+      writeFallbackPhotos(arr);
+    });
+  }
+
+  function compressImageFile(file) {
+    return new Promise(function(resolve, reject) {
+      var reader = new FileReader();
+      reader.onerror = function() { reject(new Error("Kunde inte läsa bilden.")); };
+      reader.onload = function() {
+        var src = String(reader.result || "");
+        var img = new Image();
+        img.onload = function() {
+          try {
+            var maxDim = 1280;
+            var w = img.naturalWidth || img.width || 1;
+            var h = img.naturalHeight || img.height || 1;
+            if (w > maxDim || h > maxDim) {
+              var scale = Math.min(maxDim / w, maxDim / h);
+              w = Math.max(1, Math.round(w * scale));
+              h = Math.max(1, Math.round(h * scale));
+            }
+            var canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            var ctx = canvas.getContext("2d");
+            if (!ctx) { resolve(src); return; }
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            var out = canvas.toDataURL("image/jpeg", 0.78);
+            resolve(out && out.length > 32 ? out : src);
+          } catch (e) {
+            resolve(src);
+          }
+        };
+        img.onerror = function() { resolve(src); };
+        img.src = src;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function formatPhotoDate(ts) {
+    try {
+      return new Date(ts).toLocaleDateString("sv-SE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    } catch (e) { return ""; }
+  }
+
+  function refreshPhotos(shouldRender) {
+    return loadAllPhotos().then(function(rows) {
+      photosCache = rows;
+      var badge = document.getElementById("navPhotosBadge");
+      if (badge) badge.textContent = String(photosCache.length);
+      if (shouldRender && currentView === "photos") render();
+    });
+  }
+
+  function openPhotoLightbox(id) {
+    var rec = photosCache.find(function(p) { return p.id === id; });
+    if (!rec) return;
+    activeLightboxId = id;
+    var subEl = document.getElementById("lightboxSubject");
+    var titleEl = document.getElementById("lightboxTitle");
+    var dateEl = document.getElementById("lightboxDate");
+    var imgEl = document.getElementById("lightboxImg");
+    var noteEl = document.getElementById("lightboxNote");
+    if (subEl) {
+      subEl.textContent = rec.subjectName || "Övrigt";
+      subEl.style.color = rec.subjectColor || "#d6bcfa";
+      subEl.style.background = (rec.subjectColor || "#a78bfa") + "24";
     }
-    card.nextDay = (state.selectedDay + card.intervalDays) % 7;
-    var sub = getSubject(card.subjectId);
-    state.lastCompletion = {
-      sessionId: state.timer.sessionId,
-      subjectName: sub.name,
-      topic: card.topic || card.q,
-      nextRepDays: card.intervalDays,
-      rated: true,
-      rating: quality
-    };
-    saveState();
-    haptic(15);
-    showToast("Nästa repetition planerad om " + card.intervalDays + (card.intervalDays === 1 ? " dag" : " dagar") + " (" + DAY_FULL[card.nextDay] + ").", true);
-    render();
+    if (titleEl) titleEl.textContent = rec.title || "Utan titel";
+    if (dateEl) dateEl.textContent = formatPhotoDate(rec.createdAt);
+    if (imgEl) { imgEl.src = rec.dataUrl; imgEl.alt = rec.title || "Sparad bild"; }
+    if (noteEl) {
+      noteEl.textContent = rec.note || "";
+      noteEl.style.display = rec.note ? "block" : "none";
+    }
+    var modal = document.getElementById("photoLightboxModal");
+    if (modal) modal.classList.add("open");
+  }
+
+  function closePhotoLightbox() {
+    activeLightboxId = null;
+    var modal = document.getElementById("photoLightboxModal");
+    if (modal) modal.classList.remove("open");
   }
 
   function computeBlockWednesdayPreview() {
@@ -1319,50 +1507,88 @@ body.light-theme .exam-pill { background: #f8f9fc; }
       '<circle id="focusSparkDot" class="focus-spark" cx="' + sx + '" cy="' + sy + '" r="6.5" fill="#ffffff" filter="url(#glowRing)"/></svg>' +
       '<div class="focus-time-overlay"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c4b5fd" stroke-width="1.8"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/></svg>' +
       '<div class="focus-clock" id="focusClock">' + fmtTime(state.timer.remainingSec) + '</div>' +
-      '<div style="font-size:0.74rem;color:var(--text-muted);max-width:146px">' + (state.timer.running ? "Pågår · sparas" : "Pausad · 0 s förlust") + '</div></div></div>' +
+      '<div style="font-size:0.74rem;color:var(--text-muted);max-width:146px">' + (state.timer.running ? "Pågår · sparas" : "Pausad · tiden sparas") + '</div></div></div>' +
       '<div class="focus-controls"><button class="btn btn-primary" id="btnToggleTimer">' + (state.timer.running ? "⏸ Pausa" : "▶ Starta") + '</button>' +
       '<button class="btn btn-mint" id="btnFinishSession">■ Avsluta pass</button></div>' +
       '<div style="display:flex;gap:8px;margin-top:10px;justify-content:center;flex-wrap:wrap">' +
       '<button class="btn btn-sm btn-ghost" id="btnResetTimer">↺ Återställ tid</button>' +
-      '<button class="btn btn-sm btn-ghost" onclick="switchView(&quot;flashcards&quot;)">⚡ Till flashcards</button></div></section>' +
+      '<button class="btn btn-sm btn-ghost" onclick="switchView(&quot;photos&quot;)">📷 Spara bild</button></div></section>' +
       '<section class="glass-card"><div class="card-title">Välj pass för fokus</div><div class="agenda-list">' + picker + '</div></section></div>';
   }
 
-  function renderFlashcards() {
-    var cards = state.flashcards;
-    var idx = Math.min(state.activeCardIndex, Math.max(0, cards.length - 1));
-    var card = cards[idx];
-    var comp = state.lastCompletion;
-    var repDays = comp ? comp.nextRepDays : (card ? card.intervalDays : 3);
+  function renderPhotos() {
+    var subOptions = state.subjects.map(function(s) {
+      return '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>';
+    }).join("") + '<option value="other">Övrigt</option>';
 
-    var cardHtml = card ? (
-      '<div class="flashcard-stage"><div class="flashcard-box ' + (cardFlipped ? "flipped" : "") + '" id="flashcardBox" tabindex="0" role="button" aria-label="Vänd repetitionskort">' +
-      '<div class="flashcard-face front">' +
-      '<div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#5b21b6;margin-bottom:10px">' + esc(getSubject(card.subjectId).name) + ' · ' + esc(card.topic) + '</div>' +
-      '<div class="flashcard-q">' + esc(card.q) + '</div>' +
-      '<div class="flashcard-hint">Tryck på kortet (eller Mellanslag) för att visa svaret</div>' +
-      '<svg class="flashcard-mountain" viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 L70 28 L145 52 L225 18 L315 48 L400 22 L400 70 Z" fill="#6d28d9" opacity="0.22"/><path d="M0 70 L110 40 L205 60 L300 34 L400 54 L400 70 Z" fill="#312e81" opacity="0.28"/></svg></div>' +
-      '<div class="flashcard-face back"><div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#0f766e">Svar</div>' +
-      '<div class="flashcard-a">' + esc(card.a) + '</div><div class="flashcard-hint">' + esc(card.note || "") + '</div>' +
-      '<svg class="flashcard-mountain" viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 L85 32 L175 56 L265 24 L350 48 L400 30 L400 70 Z" fill="#4f46e5" opacity="0.24"/></svg></div></div>' +
-      '<div class="flashcard-ratings"><button class="btn" id="rateHard" data-rate="Svårt">🧠 Svårt</button>' +
-      '<button class="btn btn-primary" id="rateGood" data-rate="Bra">✦ Bra</button>' +
-      '<button class="btn btn-mint" id="rateEasy" data-rate="Lätt">✓ Lätt</button></div></div>'
-    ) : "<p>Inga flashcards ännu.</p>";
+    var filterItems = [{ id: "all", name: "Alla (" + photosCache.length + ")" }]
+      .concat(state.subjects.map(function(s) {
+        var cnt = photosCache.filter(function(p) { return p.subjectId === s.id; }).length;
+        return { id: s.id, name: s.name + (cnt ? " (" + cnt + ")" : "") };
+      }));
+    var otherCnt = photosCache.filter(function(p) { return p.subjectId === "other"; }).length;
+    if (otherCnt > 0) filterItems.push({ id: "other", name: "Övrigt (" + otherCnt + ")" });
 
-    return '<div class="focus-stage"><section class="glass-card">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">' +
-      '<div class="card-title" style="margin:0">FLASHCARDS · ' + (idx + 1) + ' / ' + cards.length + '</div>' +
-      '<div style="display:flex;gap:6px"><button class="btn btn-sm btn-ghost" id="btnPrevCard">←</button><button class="btn btn-sm btn-ghost" id="btnNextCard">→</button></div></div>' +
-      cardHtml + '</section>' +
-      '<section class="glass-card pass-done-card" id="postSessionPanel"><div class="card-title">Återkoppling i veckoplanen</div>' +
-      '<div style="font-size:1.25rem;font-weight:800">' + esc(comp ? comp.subjectName : (card ? getSubject(card.subjectId).name : "Matematik")) + '</div>' +
-      '<div style="color:var(--text-muted);margin-top:-10px">' + esc(comp ? comp.topic : (card ? card.topic : "Derivata")) + '</div>' +
-      '<div class="pass-done-pill" id="passDoneBadge">✓ ' + (comp ? "Pass klart" : "Redo för repetition") + '</div>' +
-      '<div class="next-rep-row"><span style="font-size:1.3rem">📅</span><div><div style="font-size:0.8rem;color:var(--text-muted)">Nästa repetition</div>' +
-      '<strong id="nextRepText">Om ' + repDays + (repDays === 1 ? " dag" : " dagar") + '</strong></div></div>' +
-      '<button class="btn" id="panelUndoBtn" ' + (undoStack.length ? "" : "disabled") + '>↶ Ångra senaste</button>' +
-      '<button class="btn btn-ghost" onclick="switchView(&quot;home&quot;)">← Tillbaka till veckobanan</button></section></div>';
+    var chipsHtml = filterItems.map(function(f) {
+      return '<button class="chip ' + (activePhotoFilter === f.id ? "active" : "") + '" data-photo-filter="' + esc(f.id) + '">' + esc(f.name) + '</button>';
+    }).join("");
+
+    var visible = activePhotoFilter === "all"
+      ? photosCache
+      : photosCache.filter(function(p) { return p.subjectId === activePhotoFilter; });
+
+    var pendingLabel = pendingPhotoFiles.length
+      ? (pendingPhotoFiles.length === 1 ? "Vald bild: " + esc(pendingPhotoFiles[0].name) : pendingPhotoFiles.length + " bilder valda")
+      : "Tryck för att fota tavlan eller välja från bildbiblioteket";
+
+    var formHtml = addPhotoOpen ? (
+      '<section class="glass-card" style="margin-bottom:16px">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">' +
+      '<h3 style="font-size:1.08rem">Lägg till bild</h3>' +
+      '<button class="btn btn-sm btn-ghost" id="btnCancelAddPhoto">Stäng</button></div>' +
+      '<form id="addPhotoForm" style="display:grid;gap:12px" novalidate>' +
+      '<label class="photo-dropzone" for="notePhotoInput">' +
+      '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#67e8f9" stroke-width="1.9"><path d="M4 8a2 2 0 0 1 2-2h2.2l1.4-2h4.8l1.4 2H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8z"/><circle cx="12" cy="13" r="3.5"/></svg>' +
+      '<strong style="font-size:0.92rem">' + pendingLabel + '</strong>' +
+      '<span style="font-size:0.78rem;color:var(--text-muted)">Stöder flera bilder · komprimeras automatiskt</span>' +
+      '<input type="file" id="notePhotoInput" accept="image/*" multiple></label>' +
+      '<div class="form-grid">' +
+      '<div class="field"><label for="photoTitleInput">Titel</label><input class="input" id="photoTitleInput" placeholder="t.ex. Genomgång derivata kap 3" maxlength="90"></div>' +
+      '<div class="field"><label for="photoSubSelect">Ämne</label><select class="input" id="photoSubSelect">' + subOptions + '</select></div>' +
+      '</div>' +
+      '<div class="field"><label for="photoNoteInput">Anteckning (valfri)</label><textarea class="input" id="photoNoteInput" rows="2" placeholder="Kort minnesanteckning om bilden..." maxlength="400" style="resize:vertical;min-height:64px"></textarea></div>' +
+      '<div class="field-error" id="photoFormError"></div>' +
+      '<div style="display:flex;justify-content:flex-end;gap:8px">' +
+      '<button type="submit" class="btn btn-primary" id="btnSavePhoto">Spara bild</button></div>' +
+      '</form></section>'
+    ) : "";
+
+    var gridHtml = visible.length ? (
+      '<div class="photo-grid">' + visible.map(function(p) {
+        return '<button class="photo-card" data-open-photo="' + esc(p.id) + '" aria-label="Öppna ' + esc(p.title) + '">' +
+          '<div class="photo-thumb-wrap"><img class="photo-thumb" src="' + p.dataUrl + '" alt="' + esc(p.title) + '" loading="lazy"></div>' +
+          '<div class="photo-card-body">' +
+          '<span class="photo-sub-pill" style="color:' + esc(p.subjectColor || "#d6bcfa") + ';background:' + esc(p.subjectColor || "#a78bfa") + '24">' + esc(p.subjectName || "Övrigt") + '</span>' +
+          '<div class="photo-title">' + esc(p.title || "Utan titel") + '</div>' +
+          '<div class="photo-meta">' + esc(formatPhotoDate(p.createdAt)) + '</div>' +
+          (p.note ? '<div class="photo-note-preview">' + esc(p.note) + '</div>' : '') +
+          '</div></button>';
+      }).join("") + '</div>'
+    ) : (
+      '<div class="empty-state">' +
+      '<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#c4b5fd" stroke-width="1.6"><path d="M4 8a2 2 0 0 1 2-2h2.2l1.4-2h4.8l1.4 2H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8z"/><circle cx="12" cy="13" r="3.5"/></svg>' +
+      '<h3>' + (photosCache.length ? "Inga bilder i detta ämne" : "Inga sparade bilder ännu") + '</h3>' +
+      '<p style="color:var(--text-muted);max-width:420px;font-size:0.9rem">Spara bilder på tavlan, genomgångar eller dina anteckningar — allt lagras privat på din enhet.</p>' +
+      (!addPhotoOpen ? '<button class="btn btn-primary" id="btnEmptyAddPhoto">+ Lägg till bild</button>' : '') +
+      '</div>'
+    );
+
+    return '<section class="glass-card" style="margin-bottom:16px">' +
+      '<div class="photos-head"><div><h2 style="font-size:1.3rem">Genomgångar &amp; anteckningar</h2>' +
+      '<p style="font-size:0.84rem;color:var(--text-muted);margin-top:2px">Spara foton på tavlan och anteckningar — allt stannar lokalt på mobilen.</p></div>' +
+      '<button class="btn btn-primary" id="btnToggleAddPhoto">' + (addPhotoOpen ? "Stäng formulär" : "+ Lägg till bild") + '</button></div>' +
+      '<div class="filter-chips" role="tablist" aria-label="Filtrera på ämne">' + chipsHtml + '</div>' +
+      formHtml + gridHtml + '</section>';
   }
 
   function renderKmap() {
@@ -1402,7 +1628,7 @@ body.light-theme .exam-pill { background: #f8f9fc; }
 
     var activeSub = getSubject(state.selectedKmapNode);
     var subSessions = state.sessions.filter(function(s) { return s.subjectId === activeSub.id; });
-    var subCards = state.flashcards.filter(function(c) { return c.subjectId === activeSub.id; });
+    var subPhotos = photosCache.filter(function(p) { return p.subjectId === activeSub.id; });
 
     var sessHtml = subSessions.map(function(s) {
       return '<div class="agenda-item ' + (s.done ? "done" : "") + '"><div class="agenda-text" data-focus-sid="' + esc(s.id) + '"><div class="agenda-title">' + esc(s.title) + '</div>' +
@@ -1411,7 +1637,7 @@ body.light-theme .exam-pill { background: #f8f9fc; }
 
     return '<div class="kmap-layout"><section class="glass-card kmap-canvas-card">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div><h2 style="font-size:1.3rem">Visuell kunskapskarta</h2>' +
-      '<p style="font-size:0.84rem;color:var(--text-muted)">Klicka på ett ämne för att öppna dess pass och flashcards.</p></div>' +
+      '<p style="font-size:0.84rem;color:var(--text-muted)">Klicka på ett ämne för att se dess pass och sparade bilder.</p></div>' +
       '<span class="nav-badge">' + subs.length + ' ämnen</span></div>' +
       '<svg class="kmap-svg" viewBox="0 0 680 430" role="group" aria-label="Interaktiv kunskapskarta">' + links.join("") + nodes.join("") + '</svg></section>' +
       '<section class="glass-card" id="kmapInspector"><div class="card-title">Valt ämne</div>' +
@@ -1419,7 +1645,7 @@ body.light-theme .exam-pill { background: #f8f9fc; }
       '<div><h3 style="font-size:1.2rem">' + esc(activeSub.name) + '</h3><div style="font-size:0.84rem;color:var(--cyan)">Behärskning: ' + activeSub.mastery + '%</div></div></div>' +
       '<div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:10px">Pass (' + subSessions.length + ')</div>' +
       '<div class="agenda-list" style="margin-bottom:14px">' + sessHtml + '</div>' +
-      '<button class="btn btn-mint" style="width:100%" id="btnPracticeSubCards" data-subid="' + esc(activeSub.id) + '">⚡ Öva ' + subCards.length + ' flashcards i ' + esc(activeSub.name) + '</button></section></div>';
+      '<button class="btn btn-mint" style="width:100%" id="btnOpenSubPhotos" data-subid="' + esc(activeSub.id) + '">📷 Visa bilder i ' + esc(activeSub.name) + ' (' + subPhotos.length + ')</button></section></div>';
   }
 
   function renderSubjects() {
@@ -1534,8 +1760,8 @@ body.light-theme .exam-pill { background: #f8f9fc; }
   function render() {
     document.body.classList.toggle("reduced-motion", Boolean(state.settings.reducedMotion));
     document.body.classList.toggle("light-theme", Boolean(state.settings.lightTheme));
-    var navCards = document.getElementById("navCardsBadge");
-    if (navCards) navCards.textContent = String(state.flashcards.length);
+    var navPhotos = document.getElementById("navPhotosBadge");
+    if (navPhotos) navPhotos.textContent = String(photosCache.length);
     var navTimer = document.getElementById("navTimerBadge");
     if (navTimer) navTimer.textContent = fmtTime(state.timer.remainingSec);
 
@@ -1550,7 +1776,7 @@ body.light-theme .exam-pill { background: #f8f9fc; }
 
     if (currentView === "home") root.innerHTML = renderHome();
     else if (currentView === "focus") root.innerHTML = renderFocus();
-    else if (currentView === "flashcards") root.innerHTML = renderFlashcards();
+    else if (currentView === "photos") root.innerHTML = renderPhotos();
     else if (currentView === "kmap") root.innerHTML = renderKmap();
     else if (currentView === "subjects") root.innerHTML = renderSubjects();
     else if (currentView === "tasks") root.innerHTML = renderTasks();
@@ -1620,21 +1846,84 @@ body.light-theme .exam-pill { background: #f8f9fc; }
       });
     });
 
-    var fcBox = document.getElementById("flashcardBox");
-    if (fcBox) {
-      var flip = function() { cardFlipped = !cardFlipped; fcBox.classList.toggle("flipped", cardFlipped); haptic(8); };
-      fcBox.addEventListener("click", flip);
-      fcBox.addEventListener("keydown", function(e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
-    }
-    document.querySelectorAll("[data-rate]").forEach(function(btn) {
-      btn.addEventListener("click", function() { rateFlashcard(btn.dataset.rate); });
+    var btnTogAdd = document.getElementById("btnToggleAddPhoto");
+    if (btnTogAdd) btnTogAdd.addEventListener("click", function() { addPhotoOpen = !addPhotoOpen; pendingPhotoFiles = []; render(); });
+    var btnEmpAdd = document.getElementById("btnEmptyAddPhoto");
+    if (btnEmpAdd) btnEmpAdd.addEventListener("click", function() { addPhotoOpen = true; pendingPhotoFiles = []; render(); });
+    var btnCanAdd = document.getElementById("btnCancelAddPhoto");
+    if (btnCanAdd) btnCanAdd.addEventListener("click", function() { addPhotoOpen = false; pendingPhotoFiles = []; render(); });
+
+    document.querySelectorAll("[data-photo-filter]").forEach(function(chip) {
+      chip.addEventListener("click", function() { activePhotoFilter = chip.dataset.photoFilter; render(); });
     });
-    var prevC = document.getElementById("btnPrevCard");
-    if (prevC) prevC.addEventListener("click", function() { cardFlipped = false; state.activeCardIndex = (state.activeCardIndex - 1 + state.flashcards.length) % state.flashcards.length; render(); });
-    var nextC = document.getElementById("btnNextCard");
-    if (nextC) nextC.addEventListener("click", function() { cardFlipped = false; state.activeCardIndex = (state.activeCardIndex + 1) % state.flashcards.length; render(); });
-    var pUndo = document.getElementById("panelUndoBtn");
-    if (pUndo) pUndo.addEventListener("click", performUndo);
+    document.querySelectorAll("[data-open-photo]").forEach(function(card) {
+      card.addEventListener("click", function() { openPhotoLightbox(card.dataset.openPhoto); });
+    });
+
+    var photoInput = document.getElementById("notePhotoInput");
+    if (photoInput) {
+      photoInput.addEventListener("change", function(e) {
+        pendingPhotoFiles = Array.prototype.slice.call(e.target.files || []);
+        var titleEl = document.getElementById("photoTitleInput");
+        if (titleEl && !titleEl.value.trim() && pendingPhotoFiles.length === 1) {
+          titleEl.value = pendingPhotoFiles[0].name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
+        }
+        var strong = photoInput.parentElement && photoInput.parentElement.querySelector("strong");
+        if (strong) {
+          strong.textContent = pendingPhotoFiles.length === 1
+            ? "Vald bild: " + pendingPhotoFiles[0].name
+            : (pendingPhotoFiles.length > 1 ? pendingPhotoFiles.length + " bilder valda" : "Tryck för att fota tavlan eller välja från bildbiblioteket");
+        }
+      });
+    }
+
+    var addPhotoForm = document.getElementById("addPhotoForm");
+    if (addPhotoForm) {
+      addPhotoForm.addEventListener("submit", function(e) {
+        e.preventDefault();
+        var errEl = document.getElementById("photoFormError");
+        if (!pendingPhotoFiles.length) {
+          if (errEl) errEl.textContent = "Välj minst en bild först.";
+          return;
+        }
+        var saveBtn = document.getElementById("btnSavePhoto");
+        if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "Sparar..."; }
+        var rawTitle = (document.getElementById("photoTitleInput").value || "").trim();
+        var subId = document.getElementById("photoSubSelect").value || "other";
+        var note = (document.getElementById("photoNoteInput").value || "").trim();
+        var sub = subId === "other" ? { id: "other", name: "Övrigt", color: "#c4b5fd" } : getSubject(subId);
+        var filesToSave = pendingPhotoFiles.slice();
+        Promise.all(filesToSave.map(function(file, i) {
+          return compressImageFile(file).then(function(dataUrl) {
+            var baseName = file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ") || "Anteckning";
+            var title = rawTitle ? (filesToSave.length > 1 ? rawTitle + " (" + (i + 1) + ")" : rawTitle) : baseName;
+            var rec = {
+              id: "ph_" + Date.now() + "_" + i + "_" + Math.random().toString(36).slice(2, 6),
+              title: title,
+              subjectId: sub.id,
+              subjectName: sub.name,
+              subjectColor: sub.color || "#c4b5fd",
+              note: note,
+              dataUrl: dataUrl,
+              createdAt: Date.now() + i
+            };
+            return savePhotoRecord(rec);
+          });
+        })).then(function(saved) {
+          pendingPhotoFiles = [];
+          addPhotoOpen = false;
+          activePhotoFilter = "all";
+          return refreshPhotos(false).then(function() {
+            haptic(15);
+            showToast(saved.length === 1 ? "Bild sparad på enheten!" : saved.length + " bilder sparade på enheten!", false);
+            render();
+          });
+        }).catch(function(err) {
+          if (errEl) errEl.textContent = "Kunde inte spara bilden: " + (err && err.message ? err.message : "okänt fel");
+          if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = "Spara bild"; }
+        });
+      });
+    }
 
     document.querySelectorAll(".kmap-node").forEach(function(n) {
       if (n.dataset.knode === "center") return;
@@ -1642,12 +1931,10 @@ body.light-theme .exam-pill { background: #f8f9fc; }
       n.addEventListener("click", pick);
       n.addEventListener("keydown", function(e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
     });
-    var pracBtn = document.getElementById("btnPracticeSubCards");
-    if (pracBtn) pracBtn.addEventListener("click", function() {
-      var idx = state.flashcards.findIndex(function(c) { return c.subjectId === pracBtn.dataset.subid; });
-      if (idx >= 0) state.activeCardIndex = idx;
-      cardFlipped = false;
-      switchView("flashcards");
+    var subPhotosBtn = document.getElementById("btnOpenSubPhotos");
+    if (subPhotosBtn) subPhotosBtn.addEventListener("click", function() {
+      activePhotoFilter = subPhotosBtn.dataset.subid || "all";
+      switchView("photos");
     });
 
     var subForm = document.getElementById("addSubjectForm");
@@ -1732,6 +2019,22 @@ body.light-theme .exam-pill { background: #f8f9fc; }
   document.getElementById("btnQuickFocus").addEventListener("click", function() { switchView("focus"); });
   document.getElementById("mobMoreBtn").addEventListener("click", function() { document.getElementById("moreSheetModal").classList.add("open"); });
   document.getElementById("closeMoreSheet").addEventListener("click", closeMoreSheet);
+  document.getElementById("closePhotoLightbox").addEventListener("click", closePhotoLightbox);
+  document.getElementById("btnCloseLightboxFoot").addEventListener("click", closePhotoLightbox);
+  document.getElementById("photoLightboxModal").addEventListener("click", function(e) {
+    if (e.target === e.currentTarget) closePhotoLightbox();
+  });
+  document.getElementById("btnDeletePhoto").addEventListener("click", function() {
+    if (!activeLightboxId) return;
+    var delId = activeLightboxId;
+    deletePhotoRecord(delId).then(function() {
+      closePhotoLightbox();
+      return refreshPhotos(false).then(function() {
+        showToast("Bild borttagen.", false);
+        render();
+      });
+    });
+  });
   document.getElementById("btnDismissError").addEventListener("click", hideStorageError);
   document.getElementById("btnExportFromError").addEventListener("click", exportJSON);
 
@@ -1770,6 +2073,7 @@ body.light-theme .exam-pill { background: #f8f9fc; }
   initStarField();
   startTimerLoop();
   render();
+  refreshPhotos(true);
 })();
 </script>
 </body>
