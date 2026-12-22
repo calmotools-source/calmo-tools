@@ -1343,7 +1343,7 @@ html, body, button, a, input, select, textarea, label, [role="button"], [tabinde
 
   function exportICS() {
     var baseDate = new Date(2026, 11, 21);
-    var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Klartverk//Pluggveckan 7.0//SV", "CALSCALE:GREGORIAN"];
+    var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//CalmoTools//Pluggveckan 7.0//SV", "CALSCALE:GREGORIAN"];
     state.sessions.forEach(function(s, idx) {
       var d = new Date(baseDate.getTime() + s.day * 86400000);
       var y = d.getFullYear();
@@ -1353,7 +1353,7 @@ html, body, button, a, input, select, textarea, label, [role="button"], [tabinde
       var startStr = y + m + day + "T" + String(startH).padStart(2, "0") + "0000";
       var endMin = Math.min(59, Number(s.minutes) || 25);
       var endStr = y + m + day + "T" + String(startH).padStart(2, "0") + String(endMin).padStart(2, "0") + "00";
-      lines.push("BEGIN:VEVENT", "UID:plu7-" + s.id + "@klartverk.local", "DTSTART:" + startStr, "DTEND:" + endStr,
+      lines.push("BEGIN:VEVENT", "UID:plu7-" + s.id + "@calmotools.local", "DTSTART:" + startStr, "DTEND:" + endStr,
         "SUMMARY:" + s.title.replace(/[,;]/g, " "), "DESCRIPTION:Pluggveckan 7.0 (" + s.minutes + " min)", "END:VEVENT");
     });
     lines.push("END:VCALENDAR");

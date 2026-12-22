@@ -1,13 +1,13 @@
 {
-  "name": "Calmo Tools",
-  "short_name": "Calmo Tools",
-  "description": "Fem svenska planeringsappar i webbläsaren — privat, offline och utan konto.",
+  "name": "CalmoTools",
+  "short_name": "CalmoTools",
+  "description": "Mindre att hålla i huvudet. Smarta digitala verktyg för vardagens små och stora projekt.",
   "lang": "sv",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#F5F2EC",
-  "theme_color": "#1A3A2B",
+  "background_color": "#FAF5F0",
+  "theme_color": "#1B1512",
   "icons": [
     {
       "src": "./icons/icon-192.png",
