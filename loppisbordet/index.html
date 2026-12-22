@@ -361,6 +361,30 @@ body.sunlight-mode .sun-btn { background: #000; color: #ffea00; border-color: #0
   body.printing-tags .tags-print-sheet.cols-4 { grid-template-columns: repeat(4, 1fr); }
   .price-tag-cell { border: 2px dashed #111; border-radius: 8px; padding: 12px 10px; text-align: center; break-inside: avoid; page-break-inside: avoid; background: #fff; color: #000; }
 }
+
+/* === Varukorg (grupperad, kompakt) === */
+.vk-card{background:var(--paper);border:1.5px solid var(--border);border-radius:14px;padding:8px 10px 6px;margin:0 0 12px;box-shadow:0 2px 8px rgba(18,64,42,.06);animation:fadeIn 180ms var(--ease)}
+.vk-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
+.vk-title{font-size:14px;font-weight:900;color:var(--green)}
+.vk-clear{min-height:44px;min-width:44px;padding:0 12px;border-radius:10px;background:transparent;color:var(--green-mid);font-weight:800;font-size:13px;border:0;cursor:pointer;text-decoration:underline}
+.vk-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto 44px;align-items:center;gap:6px;padding:2px 0;border-top:1px dashed var(--border)}
+.vk-name{font-size:14px;font-weight:800;color:var(--green);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.vk-qty{display:inline-flex;align-items:center;gap:2px}
+.vk-btn{width:44px;height:44px;border-radius:11px;border:1.5px solid var(--border);background:#fff;color:var(--green);font-weight:900;font-size:18px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.vk-btn:disabled{opacity:.35;cursor:not-allowed}
+.vk-n{min-width:20px;text-align:center;font-weight:900;font-size:15px;color:var(--green)}
+.vk-sum{font-weight:900;font-size:14px;color:var(--green);white-space:nowrap;text-align:right;min-width:52px}
+.vk-x{width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);color:var(--green);font-weight:900;font-size:18px;cursor:pointer;padding:0}
+.vk-hint{font-size:12.5px;color:var(--muted);text-align:center;margin:-4px 0 10px}
+@media (max-width:360px){.vk-btn,.vk-x{width:44px}.vk-row{gap:3px}.vk-sum{min-width:44px;font-size:13px}.vk-name{font-size:13px}}
+body.sunlight-mode .vk-card{background:#fff;border:2px solid #000;box-shadow:none}
+body.sunlight-mode .vk-title,body.sunlight-mode .vk-name,body.sunlight-mode .vk-n,body.sunlight-mode .vk-sum,body.sunlight-mode .vk-clear{color:#000}
+body.sunlight-mode .vk-btn{background:#fff;border:2px solid #000;color:#000}
+body.sunlight-mode .vk-x{background:#000;color:#ffea00}
+body.sunlight-mode .vk-row{border-top:1.5px solid #000}
+body.sunlight-mode .vk-hint{color:#000}
+@media (prefers-reduced-motion: reduce){.vk-card{animation:none}}
+body.reduced-motion .vk-card{animation:none}
 </style>
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
@@ -541,6 +565,7 @@ body.sunlight-mode .sun-btn { background: #000; color: #ffea00; border-color: #0
       </div>
 
       <div class="m-chip-row" id="mQuickItems"></div>
+      <div id="mCart"></div>
 
       <div class="pay-toggle" style="margin-bottom:10px;">
         <button id="mPaySwish" class="pay-opt active" style="min-height:54px;font-size:15.5px;" type="button">Swish</button>
@@ -798,6 +823,46 @@ body.sunlight-mode .sun-btn { background: #000; color: #ffea00; border-color: #0
   }
   window.__lopRemove = removeCartRow;
 
+
+  function cartGroups() {
+    var g = [], map = {};
+    cart.forEach(function(c) {
+      var k = c.itemId ? ("i:" + c.itemId) : ("q:" + c.price);
+      if (!map[k]) { map[k] = { gkey: k, itemId: c.itemId, name: c.name, price: c.price, qty: 0 }; g.push(map[k]); }
+      map[k].qty++;
+    });
+    return g;
+  }
+  function groupInc(gkey) {
+    if (gkey.indexOf("i:") === 0) { addItemToCart(gkey.slice(2)); return; }
+    addQuickPrice(Number(gkey.slice(2)));
+  }
+  function groupDec(gkey) {
+    for (var i = cart.length - 1; i >= 0; i--) {
+      var c = cart[i], k = c.itemId ? ("i:" + c.itemId) : ("q:" + c.price);
+      if (k === gkey) { cart.splice(i, 1); break; }
+    }
+    bundleOverride = null; render();
+  }
+  function groupRemove(gkey) {
+    cart = cart.filter(function(c) { return (c.itemId ? ("i:" + c.itemId) : ("q:" + c.price)) !== gkey; });
+    bundleOverride = null; render();
+  }
+  window.__lopInc = groupInc; window.__lopDec = groupDec; window.__lopRemoveGroup = groupRemove;
+  window.__lopClear = function() { clearCart(); };
+  function varukorgHtml() {
+    var groups = cartGroups();
+    if (!groups.length) return "";
+    var n = cart.length;
+    return '<div class="vk-card" role="region" aria-label="Varukorg"><div class="vk-head"><span class="vk-title">Varukorg (' + n + ')</span><button type="button" class="vk-clear" onclick="window.__lopClear()" aria-label="Töm varukorgen">Töm</button></div>' +
+      groups.map(function(gr) {
+        var it = gr.itemId ? state.items.find(function(x){return x.id===gr.itemId;}) : null;
+        var atMax = it ? gr.qty >= it.stock : false;
+        var nm = esc(gr.name), gk = gr.gkey;
+        return '<div class="vk-row" data-gkey="' + gk + '"><span class="vk-name">' + nm + '</span><span class="vk-qty"><button type="button" class="vk-btn" onclick="window.__lopDec(\'' + gk + '\')" aria-label="Minska ' + nm + '">−</button><span class="vk-n" aria-live="polite">' + gr.qty + '</span><button type="button" class="vk-btn" onclick="window.__lopInc(\'' + gk + '\')" aria-label="Öka ' + nm + '"' + (atMax ? ' disabled title="Slut i lager"' : '') + '>+</button></span><span class="vk-sum">' + (gr.qty * gr.price) + ' kr</span><button type="button" class="vk-x" onclick="window.__lopRemoveGroup(\'' + gk + '\')" aria-label="Ta bort ' + nm + '">×</button></div>';
+      }).join("") + '</div>';
+  }
+
   function clearCart() {
     cart = []; bundleOverride = null; lastReceipt = null; render();
   }
@@ -914,11 +979,7 @@ body.sunlight-mode .sun-btn { background: #000; color: #ffea00; border-color: #0
     } else {
       confEl.classList.remove("visible");
       activeCartEl.style.display = "block";
-      document.getElementById("cartList").innerHTML = cart.map(function(c) {
-        var itObj = c.itemId ? state.items.find(function(x){return x.id===c.itemId;}) : null;
-        var mini = (itObj && itObj.thumbKey && SVG_ART[itObj.thumbKey]) ? '<span style="display:inline-flex;width:26px;height:26px;align-items:center;justify-content:center;border-radius:7px;background:' + itObj.bg + ';overflow:hidden;flex-shrink:0;">' + SVG_ART[itObj.thumbKey].replace(/width="\d+" height="\d+"/, 'width="22" height="22"') + '</span>' : '';
-        return '<div class="cart-row"><span style="display:inline-flex;align-items:center;gap:8px;">' + mini + '<span>' + esc(c.name) + '</span></span><span style="display:inline-flex;align-items:center;gap:8px;"><span>' + c.price + ' kr</span><button type="button" class="cart-remove" onclick="window.__lopRemove(\'' + c.key + '\')" aria-label="Ta bort">×</button></span></div>';
-      }).join("") || '<div style="font-size:13.5px;color:var(--muted);padding:14px 0;text-align:center;">Tryck på en vara till vänster för att lägga i korgen.</div>';
+      document.getElementById("cartList").innerHTML = varukorgHtml() || '<div style="font-size:13.5px;color:var(--muted);padding:14px 0;text-align:center;">Tryck på en vara till vänster för att lägga i korgen.</div>';
 
       var sub = cartSubtotal(), tot = cartTotal();
       document.getElementById("deskTotal").textContent = tot + " kr";
@@ -969,6 +1030,7 @@ body.sunlight-mode .sun-btn { background: #000; color: #ffea00; border-color: #0
       mConf.classList.remove("visible");
       mPos.style.display = "block";
       document.getElementById("mTotalSum").textContent = tot + " kr";
+      document.getElementById("mCart").innerHTML = varukorgHtml();
       document.getElementById("mPaySwish").classList.toggle("active", payMethod === "Swish");
       document.getElementById("mPayCash").classList.toggle("active", payMethod === "Kontant");
       document.getElementById("mSwishInfo").classList.toggle("visible", payMethod === "Swish");
@@ -1421,7 +1483,7 @@ body.sunlight-mode .sun-btn { background: #000; color: #ffea00; border-color: #0
       state.settings.sunlight = !state.settings.sunlight;
       saveState();
       updateSwishAndCashUI();
-      showFeedback("ok", state.settings.sunlight ? "Solljusläge aktiverat (högkontrast)." : "Standardtema aktiverat.");
+      showFeedback(state.settings.sunlight ? "Solljusläge aktiverat (högkontrast)." : "Standardtema aktiverat.");
     });
   });
   ["swishQrDesk", "swishQrMob"].forEach(function(id) {
