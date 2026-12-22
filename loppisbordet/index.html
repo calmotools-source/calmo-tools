@@ -455,6 +455,9 @@ html, body, button, a, input, select, textarea, label, [role="button"], [tabinde
   }
 }
 </style>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="../icons/icon-192.png">
 </head>
 <body>
 <div id="storageBanner" class="storage-banner" role="alert">
@@ -1127,6 +1130,11 @@ html, body, button, a, input, select, textarea, label, [role="button"], [tabinde
     updateSwishAndCashUI();
   }
 
+  function resetCash() {
+    cashBills = [];
+    syncCashFromBills();
+  }
+
   function isSwishGreen(r, g, b) {
     return g >= 72 && g <= 220 && (g - b) >= 26 && (g - r) >= 8 && r <= 170 && b <= 118;
   }
@@ -1340,6 +1348,7 @@ html, body, button, a, input, select, textarea, label, [role="button"], [tabinde
   }
 
   function updateSwishAndCashUI() {
+    document.body.classList.toggle("sunlight-mode", Boolean(state.settings && state.settings.sunlight));
     var total = cartTotal();
     var boxHtml = buildSwishBoxHtml(total);
     var dBox = document.getElementById("swishBoxDesk");
@@ -1388,7 +1397,7 @@ html, body, button, a, input, select, textarea, label, [role="button"], [tabinde
   function exportSalesCSV() {
     var lines = ["Tid;Betalsätt;Belopp_kr;Status;Varor"];
     state.sales.forEach(function(s) {
-      var itemsStr = (s.items || []).map(function(i) { return i.name + " (" + i.qty + "x" + i.price + "kr)"; }).join(" | ");
+      var itemsStr = (s.items || []).map(function(i) { return i.name + " (" + (i.qty || 1) + "x" + i.price + "kr)"; }).join(" | ");
       lines.push([s.time || "", s.method || "", s.total || 0, s.corrected ? "Rättad" : "Godkänd", '"' + itemsStr.replace(/"/g, '""') + '"'].join(";"));
     });
     var blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });

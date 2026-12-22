@@ -1,4 +1,4 @@
-const CACHE_NAME = 'calmo-tools-v7-11-no-dbltap-zoom';
+const CACHE_NAME = 'calmo-tools-v7-12-func-audit';
 const CORE_ASSETS = [
   './',
   './index.html',
