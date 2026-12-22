@@ -160,10 +160,54 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2.5px
 .pay-opt.active { background: var(--green); color: #fff; border-color: var(--green); }
 
 .swish-box {
-  display: none; background: var(--soft); border: 1px solid var(--border); border-radius: 12px;
-  padding: 10px 12px; margin-bottom: 12px; font-size: 12.5px; color: var(--ink);
+  display: none; background: var(--soft); border: 1.5px solid var(--border); border-radius: 14px;
+  padding: 14px; margin-bottom: 12px; font-size: 13px; color: var(--ink);
 }
-.swish-box.visible { display: flex; align-items: center; gap: 10px; }
+.swish-box.visible { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.swish-empty-txt { font-size: 13px; line-height: 1.45; color: var(--ink); max-width: 310px; }
+.swish-upload-btn {
+  width: 100%; min-height: 48px; padding: 10px 16px; border-radius: 12px;
+  background: var(--green); color: #fff; font-size: 14.5px; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  box-shadow: 0 6px 16px rgba(18, 64, 42, 0.2); border: 0; cursor: pointer;
+}
+.swish-upload-btn:hover { background: var(--green-mid); }
+.swish-amount-pill {
+  font-size: 15px; font-weight: 900; color: var(--green);
+  background: #fff; border: 1.5px solid rgba(18, 64, 42, 0.16);
+  padding: 6px 14px; border-radius: 999px;
+}
+.swish-amount-pill.empty { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.swish-qr-btn {
+  padding: 0; border: 0; background: transparent; cursor: pointer;
+  border-radius: 16px; display: inline-flex; align-items: center; justify-content: center;
+  max-width: 100%;
+}
+.swish-qr-img {
+  display: block; width: min(100%, 230px); height: auto; border-radius: 16px;
+  border: 2px solid rgba(18, 64, 42, 0.14); box-shadow: 0 8px 22px rgba(18, 64, 42, 0.16);
+  background: #fff; filter: none !important; opacity: 1 !important;
+}
+.swish-qr-actions {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; max-width: 260px;
+}
+.swish-act-btn {
+  min-height: 44px; padding: 8px 10px; border-radius: 10px; font-size: 13px; font-weight: 800;
+  border: 1.5px solid var(--green); background: #fff; color: var(--green); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+}
+.swish-act-btn:hover { background: rgba(18, 64, 42, 0.06); }
+.swish-act-btn.danger { border-color: rgba(185, 28, 28, 0.35); color: #b91c1c; }
+.swish-act-btn.danger:hover { background: rgba(185, 28, 28, 0.06); }
+.swish-hint { font-size: 11.5px; color: var(--muted); line-height: 1.35; max-width: 300px; }
+.swish-settings-box {
+  background: var(--soft); border: 1px solid var(--border); border-radius: 12px;
+  padding: 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px;
+}
+body.sunlight-mode .swish-upload-btn { background: #000 !important; color: #fff !important; border: 2.5px solid #000 !important; }
+body.sunlight-mode .swish-act-btn { background: #fff !important; color: #000 !important; border: 2px solid #000 !important; }
+body.sunlight-mode .swish-amount-pill { background: #ffea00 !important; color: #000 !important; border: 2px solid #000 !important; }
+body.sunlight-mode .swish-qr-img { filter: none !important; border: 3px solid #000 !important; background: #fff !important; box-shadow: none !important; }
 
 .btn-forest {
   width: 100%; min-height: 48px; border-radius: 12px; background: var(--green); color: #fff;
@@ -386,10 +430,6 @@ body.sunlight-mode .cash-chips .cash-chip { background: #ffea00 !important; }
 .vk-n{min-width:20px;text-align:center;font-weight:900;font-size:15px;color:var(--green)}
 .vk-sum{font-weight:900;font-size:14px;color:var(--green);white-space:nowrap;text-align:right;min-width:52px}
 .vk-x{width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);color:var(--green);font-weight:900;font-size:18px;cursor:pointer;padding:0}
-<link rel="manifest" href="../manifest.webmanifest">
-<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="icon" type="image/png" href="../icons/icon-192.png">
 .vk-hint{font-size:12.5px;color:var(--muted);text-align:center;margin:-4px 0 10px}
 @media (max-width:360px){.vk-btn,.vk-x{width:44px}.vk-row{gap:3px}.vk-sum{min-width:44px;font-size:13px}.vk-name{font-size:13px}}
 body.sunlight-mode .vk-card{background:#fff;border:2px solid #000;box-shadow:none}
@@ -511,14 +551,7 @@ body.reduced-motion .vk-card{animation:none}
           <button id="btnPayCash" class="pay-opt" type="button">Kontant</button>
         </div>
 
-        <div id="swishBoxDesk" class="swish-box visible">
-          <div id="swishQrDesk" class="qr-wrap" role="button" tabindex="0" title="Klicka för stor skannbar Swish-QR" aria-label="Visa stor Swish QR-kod"></div>
-          <div style="min-width:0;">
-            <div><strong>Swish:</strong> <span id="swishNumDesk">070-123 45 67</span></div>
-            <div id="swishPayloadDesk" style="font-size:11px;font-weight:700;color:var(--green);margin-top:2px;word-break:break-all;"></div>
-            <div style="font-size:11px;color:var(--muted);margin-top:2px;">Klicka på QR-koden för helskärm. Visad QR bekräftar ej betalning — tryck Ta betalt först efter mottagen Swish.</div>
-          </div>
-        </div>
+        <div id="swishBoxDesk" class="swish-box visible" aria-live="polite"></div>
 
         <div id="cashBoxDesk" class="cash-box">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
@@ -587,14 +620,7 @@ body.reduced-motion .vk-card{animation:none}
         <button id="mPayCash" class="pay-opt" style="min-height:54px;font-size:15.5px;" type="button">Kontant</button>
       </div>
 
-      <div id="mSwishInfo" class="swish-box visible">
-        <div id="swishQrMob" class="qr-wrap" role="button" tabindex="0" title="Tryck för stor skannbar Swish-QR" aria-label="Visa stor Swish QR-kod"></div>
-        <div style="min-width:0;">
-          <div><strong>Swish:</strong> <span id="mSwishNum">070-123 45 67</span></div>
-          <div id="swishPayloadMob" style="font-size:11.5px;font-weight:700;color:var(--green);margin-top:2px;word-break:break-all;"></div>
-          <div style="font-size:11px;color:var(--muted);margin-top:2px;">Tryck på QR för helskärm. Bekräfta köp först efter mottagen Swish.</div>
-        </div>
-      </div>
+      <div id="mSwishInfo" class="swish-box visible" aria-live="polite"></div>
 
       <div id="cashBoxMob" class="cash-box">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
@@ -691,7 +717,17 @@ body.reduced-motion .vk-card{animation:none}
     <div class="sheet-handle"></div>
     <h2 class="sheet-title">Inställningar &amp; Data</h2>
     <div class="field"><label for="sLoc">Loppisplats</label><input id="sLoc" type="text"></div>
-    <div class="field"><label for="sSwish">Swish-nummer (visas i text)</label><input id="sSwish" type="text"></div>
+    <div class="field"><label for="sSwish">Swish-nummer (till prislappar)</label><input id="sSwish" type="text"></div>
+    <div class="swish-settings-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <strong style="font-size:13px;color:var(--green);">Swish-QR-bild</strong>
+        <span id="settingsSwishQrStatus" style="font-size:12px;color:var(--muted);font-weight:700;">Ingen uppladdad</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button id="btnSettingsUploadQr" class="swish-act-btn" type="button">Ladda upp / Byt</button>
+        <button id="btnSettingsRemoveQr" class="swish-act-btn danger" type="button">Ta bort</button>
+      </div>
+    </div>
     <label class="toggle-row"><span>Haptisk återkoppling (mobil)</span><input id="sHaptics" type="checkbox"></label>
     <label class="toggle-row" style="margin-bottom:14px;"><span>Reducerad rörelse</span><input id="sReduced" type="checkbox"></label>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
@@ -709,11 +745,12 @@ body.reduced-motion .vk-card{animation:none}
   </div>
 </div>
 
+<input id="swishQrFileInput" type="file" accept="image/*" style="display:none">
 <div id="qrFullModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
   <div class="modal-card" style="max-width:360px;text-align:center;">
     <h3 id="qrModalTitle" style="margin:0 0 8px;font-family:var(--serif);color:var(--green);">Skanna med Swish</h3>
-    <div id="qrFullSvg" style="display:inline-flex;padding:12px;background:#fff;border-radius:14px;border:2px solid var(--border);margin:6px 0;"></div>
-    <div id="qrFullMeta" style="font-size:15px;font-weight:800;color:var(--green);margin:8px 0 4px;"></div>
+    <div id="qrFullSvg" style="display:inline-flex;padding:6px;background:#fff;border-radius:18px;border:2px solid var(--border);margin:6px 0;max-width:100%;"></div>
+    <div id="qrFullMeta" style="font-size:17px;font-weight:900;color:var(--green);margin:10px 0 4px;"></div>
     <div style="font-size:12px;color:var(--muted);margin-bottom:14px;">Visad QR-kod bekräftar inte betalning. Kontrollera mottagen Swish innan du trycker Bekräfta köp.</div>
     <button id="btnCloseQrModal" class="btn-forest" type="button">Stäng</button>
   </div>
@@ -992,7 +1029,6 @@ body.reduced-motion .vk-card{animation:none}
       document.getElementById("btnPaySwish").classList.toggle("active", payMethod === "Swish");
       document.getElementById("btnPayCash").classList.toggle("active", payMethod === "Kontant");
       document.getElementById("swishBoxDesk").classList.toggle("visible", payMethod === "Swish");
-      document.getElementById("swishNumDesk").textContent = state.swishNumber;
       document.getElementById("btnChargeDesktop").disabled = !cart.length;
       document.getElementById("btnBundleDesktop").disabled = !cart.length;
     }
@@ -1039,7 +1075,6 @@ body.reduced-motion .vk-card{animation:none}
       document.getElementById("mPaySwish").classList.toggle("active", payMethod === "Swish");
       document.getElementById("mPayCash").classList.toggle("active", payMethod === "Kontant");
       document.getElementById("mSwishInfo").classList.toggle("visible", payMethod === "Swish");
-      document.getElementById("mSwishNum").textContent = state.swishNumber;
       document.getElementById("mBtnConfirm").disabled = !cart.length;
       document.getElementById("mBtnBundle").disabled = !cart.length;
       document.getElementById("mBtnBundle").textContent = (bundleOverride !== null && sub > tot) ? ("Paketpris " + tot + " kr (Rabatt " + (sub - tot) + " kr)") : ("Paketpris · " + tot + " kr");
@@ -1056,243 +1091,280 @@ body.reduced-motion .vk-card{animation:none}
   }
 
 
-  // ================= GENUINE OFFLINE ISO/IEC 18004 QR GENERATOR (V1-V4, EC-M) =================
-  var QRGen = (function() {
-    var EXP = new Array(512), LOG = new Array(256);
-    for (var i = 0, x = 1; i < 256; i++) {
-      EXP[i] = x; LOG[x] = i;
-      x <<= 1; if (x & 256) x ^= 0x11d;
-    }
-    for (var i = 256; i < 512; i++) EXP[i] = EXP[i - 256];
-    function gfMul(a, b) { return (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]]; }
-    function rsGenPoly(deg) {
-      var poly = [1];
-      for (var i = 0; i < deg; i++) {
-        var next = new Array(poly.length + 1).fill(0);
-        for (var j = 0; j < poly.length; j++) {
-          next[j] ^= poly[j];
-          next[j + 1] ^= gfMul(poly[j], EXP[i]);
-        }
-        poly = next;
-      }
-      return poly;
-    }
-    function rsEncode(data, ecLen) {
-      var gen = rsGenPoly(ecLen);
-      var msg = data.concat(new Array(ecLen).fill(0));
-      for (var i = 0; i < data.length; i++) {
-        var coef = msg[i];
-        if (coef !== 0) {
-          for (var j = 0; j < gen.length; j++) msg[i + j] ^= gfMul(gen[j], coef);
-        }
-      }
-      return msg.slice(data.length);
-    }
-    var VERSIONS = [
-      { v: 1, sz: 21, dcw: 16, ec: 10, blocks: 1, align: [] },
-      { v: 2, sz: 25, dcw: 28, ec: 16, blocks: 1, align: [6, 18] },
-      { v: 3, sz: 29, dcw: 44, ec: 26, blocks: 1, align: [6, 22] },
-      { v: 4, sz: 33, dcw: 64, ec: 18, blocks: 2, align: [6, 26] }
-    ];
-    var FORMAT_M = [0x5412, 0x5125, 0x5E7C, 0x5B4B, 0x45F9, 0x40CE, 0x4F97, 0x4AA0];
-
-    function utf8Bytes(str) {
-      var out = [];
-      for (var i = 0; i < str.length; i++) {
-        var c = str.charCodeAt(i);
-        if (c < 0x80) out.push(c);
-        else if (c < 0x800) out.push(0xC0 | (c >> 6), 0x80 | (c & 0x3F));
-        else out.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 0x3F), 0x80 | (c & 0x3F));
-      }
-      return out;
-    }
-
-    function buildMatrix(text) {
-      var bytes = utf8Bytes(text);
-      var spec = null;
-      for (var i = 0; i < VERSIONS.length; i++) {
-        if (bytes.length + 2 <= VERSIONS[i].dcw) { spec = VERSIONS[i]; break; }
-      }
-      if (!spec) { bytes = bytes.slice(0, 62); spec = VERSIONS[3]; }
-      var bits = [];
-      function pushBits(val, len) { for (var k = len - 1; k >= 0; k--) bits.push((val >> k) & 1); }
-      pushBits(4, 4);
-      pushBits(bytes.length, 8);
-      for (var i = 0; i < bytes.length; i++) pushBits(bytes[i], 8);
-      var maxBits = spec.dcw * 8;
-      for (var i = 0; i < 4 && bits.length < maxBits; i++) bits.push(0);
-      while (bits.length % 8 !== 0) bits.push(0);
-      var padBytes = [0xEC, 0x11], pi = 0;
-      while (bits.length < maxBits) { pushBits(padBytes[pi % 2], 8); pi++; }
-      var dataCW = [];
-      for (var i = 0; i < bits.length; i += 8) {
-        var b = 0; for (var k = 0; k < 8; k++) b = (b << 1) | bits[i + k];
-        dataCW.push(b);
-      }
-      var bSize = Math.floor(spec.dcw / spec.blocks);
-      var dBlocks = [], eBlocks = [];
-      for (var b = 0; b < spec.blocks; b++) {
-        var blk = dataCW.slice(b * bSize, (b + 1) * bSize);
-        dBlocks.push(blk);
-        eBlocks.push(rsEncode(blk, spec.ec));
-      }
-      var finalCW = [];
-      for (var i = 0; i < bSize; i++) for (var b = 0; b < spec.blocks; b++) finalCW.push(dBlocks[b][i]);
-      for (var i = 0; i < spec.ec; i++) for (var b = 0; b < spec.blocks; b++) finalCW.push(eBlocks[b][i]);
-
-      var sz = spec.sz;
-      var mat = Array.from({ length: sz }, function() { return new Array(sz).fill(-1); });
-      var isFunc = Array.from({ length: sz }, function() { return new Array(sz).fill(false); });
-      function setMod(r, c, val, fn) {
-        if (r >= 0 && r < sz && c >= 0 && c < sz) { mat[r][c] = val ? 1 : 0; if (fn) isFunc[r][c] = true; }
-      }
-      function finder(r0, c0) {
-        for (var dr = -1; dr <= 7; dr++) for (var dc = -1; dc <= 7; dc++) {
-          var inside = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
-          var border = dr === 0 || dr === 6 || dc === 0 || dc === 6;
-          var center = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
-          setMod(r0 + dr, c0 + dc, inside && (border || center), true);
-        }
-      }
-      finder(0, 0); finder(0, sz - 7); finder(sz - 7, 0);
-      for (var i = 8; i < sz - 8; i++) { setMod(6, i, i % 2 === 0, true); setMod(i, 6, i % 2 === 0, true); }
-      if (spec.align.length) {
-        var ac = spec.align;
-        for (var i = 0; i < ac.length; i++) for (var j = 0; j < ac.length; j++) {
-          var ar = ac[i], acl = ac[j];
-          if ((ar === 6 && acl === 6) || (ar === 6 && acl === sz - 7) || (ar === sz - 7 && acl === 6)) continue;
-          for (var dr = -2; dr <= 2; dr++) for (var dc = -2; dc <= 2; dc++) {
-            setMod(ar + dr, acl + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1, true);
-          }
-        }
-      }
-      setMod(sz - 8, 8, 1, true);
-      for (var i = 0; i < 9; i++) { if (i !== 6) { isFunc[8][i] = true; isFunc[i][8] = true; } }
-      for (var i = 0; i < 8; i++) { isFunc[8][sz - 1 - i] = true; isFunc[sz - 1 - i][8] = true; }
-
-      var bitStream = [];
-      for (var i = 0; i < finalCW.length; i++) for (var k = 7; k >= 0; k--) bitStream.push((finalCW[i] >> k) & 1);
-      var bi = 0, up = true;
-      for (var col = sz - 1; col >= 1; col -= 2) {
-        if (col === 6) col = 5;
-        for (var step = 0; step < sz; step++) {
-          var row = up ? (sz - 1 - step) : step;
-          for (var dx = 0; dx < 2; dx++) {
-            var c = col - dx;
-            if (!isFunc[row][c]) {
-              mat[row][c] = bi < bitStream.length ? bitStream[bi++] : 0;
-            }
-          }
-        }
-        up = !up;
-      }
-
-      var maskFns = [
-        function(r,c){return (r+c)%2===0;}, function(r,c){return r%2===0;},
-        function(r,c){return c%3===0;}, function(r,c){return (r+c)%3===0;},
-        function(r,c){return (Math.floor(r/2)+Math.floor(c/3))%2===0;},
-        function(r,c){return ((r*c)%2+(r*c)%3)===0;},
-        function(r,c){return (((r*c)%2+(r*c)%3)%2)===0;},
-        function(r,c){return (((r+c)%2+(r*c)%3)%2)===0;}
-      ];
-      var bestMat = null, bestScore = 1e9;
-      for (var m = 0; m < 8; m++) {
-        var cand = mat.map(function(row, r) {
-          return row.map(function(v, c) { return isFunc[r][c] ? v : (v ^ (maskFns[m](r, c) ? 1 : 0)); });
-        });
-        var fmt = FORMAT_M[m];
-        for (var i = 0; i < 6; i++) cand[8][i] = (fmt >> (14 - i)) & 1;
-        cand[8][7] = (fmt >> 8) & 1; cand[8][8] = (fmt >> 7) & 1; cand[7][8] = (fmt >> 6) & 1;
-        for (var i = 0; i < 6; i++) cand[5 - i][8] = (fmt >> i) & 1;
-        for (var i = 0; i < 8; i++) cand[8][sz - 1 - i] = (fmt >> i) & 1;
-        for (var i = 0; i < 7; i++) cand[sz - 7 + i][8] = (fmt >> (14 - i)) & 1;
-        var score = 0;
-        for (var r = 0; r < sz; r++) {
-          var run = 1;
-          for (var c = 1; c < sz; c++) {
-            if (cand[r][c] === cand[r][c - 1]) { run++; if (run === 5) score += 3; else if (run > 5) score += 1; }
-            else run = 1;
-          }
-        }
-        if (score < bestScore) { bestScore = score; bestMat = cand; }
-      }
-      return bestMat;
-    }
-
-    function toSvg(text, px) {
-      var mat = buildMatrix(text);
-      var sz = mat.length, quiet = 4, total = sz + quiet * 2;
-      var rects = [];
-      for (var r = 0; r < sz; r++) {
-        for (var c = 0; c < sz; c++) {
-          if (mat[r][c] === 1) rects.push('<rect x="' + (c + quiet) + '" y="' + (r + quiet) + '" width="1" height="1"/>');
-        }
-      }
-      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + total + ' ' + total + '" width="' + px + '" height="' + px + '" shape-rendering="crispEdges" role="img" aria-label="Skannbar Swish QR-kod"><rect width="' + total + '" height="' + total + '" fill="#FFFFFF"/><g fill="#000000">' + rects.join("") + '</g></svg>';
-    }
-    return { buildMatrix: buildMatrix, toSvg: toSvg };
-  })();
-  window.QRGen = QRGen;
+  // ================= SWISH QR SCREENSHOT AUTO-CROP (CLIENT-SIDE CANVAS) =================
+  var SWISH_QR_KEY = "loppis_swish_qr_img";
+  var SWISH_QR_NOTE_KEY = "loppis_swish_qr_note";
+  var swishQrDataUrl = "";
+  var swishQrNote = "";
+  try {
+    swishQrDataUrl = localStorage.getItem(SWISH_QR_KEY) || "";
+    swishQrNote = localStorage.getItem(SWISH_QR_NOTE_KEY) || "";
+  } catch (e) {}
 
   var cashReceived = 0;
   var cashBills = [];
+
   function syncCashFromBills() {
     cashReceived = cashBills.reduce(function(a, b) { return a + b; }, 0);
-    ["cashInputDesk", "cashInputMob"].forEach(function(id) { var i = document.getElementById(id); if (i) i.value = cashReceived ? cashReceived : ""; });
+    ["cashInputDesk", "cashInputMob"].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.value = cashReceived > 0 ? String(cashReceived) : "";
+    });
     updateSwishAndCashUI();
   }
-  function resetCash() { cashBills = []; cashReceived = 0; ["cashInputDesk", "cashInputMob"].forEach(function(id) { var i = document.getElementById(id); if (i) i.value = ""; }); }
-  function getSwishPayload() {
-    var digits = String(state.swishNumber || "").replace(/[^0-9]/g, "");
-    if (!digits) digits = "0701234567";
-    var total = cartTotal();
-    var amountStr = total > 0 ? String(total) : "";
-    return "C" + digits + ";" + amountStr + ";Loppis;0";
+
+  function isSwishGreen(r, g, b) {
+    return g >= 72 && g <= 220 && (g - b) >= 26 && (g - r) >= 8 && r <= 170 && b <= 118;
+  }
+
+  function findLongestSegment(counts, threshold, maxGap) {
+    var bestStart = -1, bestEnd = -1, bestLen = 0;
+    var curStart = -1, curEnd = -1, gap = 0;
+    for (var i = 0; i < counts.length; i++) {
+      if (counts[i] >= threshold) {
+        if (curStart === -1) curStart = i;
+        curEnd = i;
+        gap = 0;
+      } else if (curStart !== -1) {
+        gap++;
+        if (gap > maxGap) {
+          var len = curEnd - curStart + 1;
+          if (len > bestLen) { bestLen = len; bestStart = curStart; bestEnd = curEnd; }
+          curStart = -1; curEnd = -1; gap = 0;
+        }
+      }
+    }
+    if (curStart !== -1) {
+      var len2 = curEnd - curStart + 1;
+      if (len2 > bestLen) { bestLen = len2; bestStart = curStart; bestEnd = curEnd; }
+    }
+    return bestLen > 0 ? { start: bestStart, end: bestEnd, len: bestLen } : null;
+  }
+
+  function autoCropSwishImageElement(img) {
+    var natW = img.naturalWidth || img.width;
+    var natH = img.naturalHeight || img.height;
+    if (!natW || !natH) return null;
+
+    var maxScan = 600;
+    var scale = Math.min(1, maxScan / Math.max(natW, natH));
+    var sw = Math.max(1, Math.round(natW * scale));
+    var sh = Math.max(1, Math.round(natH * scale));
+
+    var scanCanvas = document.createElement("canvas");
+    scanCanvas.width = sw;
+    scanCanvas.height = sh;
+    var sctx = scanCanvas.getContext("2d", { willReadFrequently: true });
+    sctx.drawImage(img, 0, 0, sw, sh);
+    var data = sctx.getImageData(0, 0, sw, sh).data;
+
+    var rowCounts = new Int32Array(sh);
+    for (var y = 0; y < sh; y++) {
+      var rowOff = y * sw * 4;
+      var cnt = 0;
+      for (var x = 0; x < sw; x++) {
+        var idx = rowOff + x * 4;
+        if (isSwishGreen(data[idx], data[idx + 1], data[idx + 2])) cnt++;
+      }
+      rowCounts[y] = cnt;
+    }
+
+    var rowThresh = Math.max(5, Math.floor(sw * 0.03));
+    var vSeg = findLongestSegment(rowCounts, rowThresh, 2);
+
+    var detected = false;
+    var cropX = 0, cropY = 0, cropW = natW, cropH = natH;
+
+    if (vSeg && vSeg.len >= Math.floor(sh * 0.14)) {
+      var colCounts = new Int32Array(sw);
+      for (var y2 = vSeg.start; y2 <= vSeg.end; y2++) {
+        var rowOff2 = y2 * sw * 4;
+        for (var x2 = 0; x2 < sw; x2++) {
+          var idx2 = rowOff2 + x2 * 4;
+          if (isSwishGreen(data[idx2], data[idx2 + 1], data[idx2 + 2])) colCounts[x2]++;
+        }
+      }
+      var colThresh = Math.max(5, Math.floor(vSeg.len * 0.05));
+      var hSeg = findLongestSegment(colCounts, colThresh, 2);
+
+      if (hSeg && hSeg.len >= Math.floor(sw * 0.25)) {
+        var aspect = hSeg.len / vSeg.len;
+        if (aspect >= 0.55 && aspect <= 1.45) {
+          var minY = vSeg.start, maxY = vSeg.end, minX = hSeg.start, maxX = hSeg.end;
+          var tightRowT = Math.max(4, Math.floor(hSeg.len * 0.04));
+          var tightColT = Math.max(4, Math.floor(vSeg.len * 0.04));
+          while (minY < maxY && rowCounts[minY] < tightRowT) minY++;
+          while (maxY > minY && rowCounts[maxY] < tightRowT) maxY--;
+          while (minX < maxX && colCounts[minX] < tightColT) minX++;
+          while (maxX > minX && colCounts[maxX] < tightColT) maxX--;
+
+          var rx = Math.round(minX / scale);
+          var ry = Math.round(minY / scale);
+          var rw = Math.round((maxX - minX + 1) / scale);
+          var rh = Math.round((maxY - minY + 1) / scale);
+          var pad = Math.round(rw * 0.012);
+
+          cropX = Math.max(0, rx - pad);
+          cropY = Math.max(0, ry - pad);
+          var right = Math.min(natW, rx + rw + pad);
+          var bottom = Math.min(natH, ry + rh + pad);
+          cropW = Math.max(1, right - cropX);
+          cropH = Math.max(1, bottom - cropY);
+          detected = true;
+        }
+      }
+    }
+
+    var outMaxW = 720;
+    var outScale = Math.min(1, outMaxW / cropW);
+    var outW = Math.max(1, Math.round(cropW * outScale));
+    var outH = Math.max(1, Math.round(cropH * outScale));
+
+    var outCanvas = document.createElement("canvas");
+    outCanvas.width = outW;
+    outCanvas.height = outH;
+    var octx = outCanvas.getContext("2d");
+    octx.imageSmoothingEnabled = true;
+    octx.imageSmoothingQuality = "high";
+    octx.drawImage(img, cropX, cropY, cropW, cropH, 0, 0, outW, outH);
+
+    var dataUrl = outCanvas.toDataURL("image/jpeg", 0.92);
+    return {
+      dataUrl: dataUrl,
+      detected: detected,
+      sourceW: natW,
+      sourceH: natH,
+      cropX: cropX,
+      cropY: cropY,
+      cropW: cropW,
+      cropH: cropH,
+      outW: outW,
+      outH: outH
+    };
+  }
+
+  function processSwishQrFile(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(ev) {
+      var img = new Image();
+      img.onload = function() {
+        var res = autoCropSwishImageElement(img);
+        if (!res || !res.dataUrl) return;
+        swishQrDataUrl = res.dataUrl;
+        swishQrNote = res.detected
+          ? ""
+          : "Sparade bilden som den är — ingen grön Swish-ruta hittades.";
+        window.__lastSwishCropMeta = {
+          detected: res.detected,
+          sourceW: res.sourceW,
+          sourceH: res.sourceH,
+          cropX: res.cropX,
+          cropY: res.cropY,
+          cropW: res.cropW,
+          cropH: res.cropH,
+          outW: res.outW,
+          outH: res.outH,
+          aspect: Number((res.cropW / res.cropH).toFixed(3))
+        };
+        try {
+          localStorage.setItem(SWISH_QR_KEY, swishQrDataUrl);
+          localStorage.setItem(SWISH_QR_NOTE_KEY, swishQrNote);
+        } catch (err) {
+          swishQrNote = "Kunde inte spara bilden lokalt (lagringsutrymmet är fullt).";
+        }
+        haptic(12);
+        updateSwishAndCashUI();
+      };
+      img.src = String(ev.target.result || "");
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function removeSwishQrImage() {
+    swishQrDataUrl = "";
+    swishQrNote = "";
+    try {
+      localStorage.removeItem(SWISH_QR_KEY);
+      localStorage.removeItem(SWISH_QR_NOTE_KEY);
+    } catch (e) {}
+    haptic(8);
+    updateSwishAndCashUI();
+  }
+
+  function triggerSwishQrUpload() {
+    var inp = document.getElementById("swishQrFileInput");
+    if (inp) {
+      inp.value = "";
+      inp.click();
+    }
+  }
+
+  function buildSwishBoxHtml(total) {
+    var camIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+    if (!swishQrDataUrl) {
+      return '' +
+        '<div class="swish-empty-txt"><strong>Din riktiga Swish-QR</strong><br>Ta en skärmdump på din QR-kod i Swish (Profil) och ladda upp här — appen beskär automatiskt bort allt utom den gröna QR-rutan.</div>' +
+        '<button class="swish-upload-btn" data-swish-act="upload" type="button">' + camIcon + '<span>Ladda upp Swish-skärmdump</span></button>';
+    }
+    var amountHtml = total > 0
+      ? '<div class="swish-amount-pill">Att swisha: ' + total + ' kr</div>'
+      : '<div class="swish-amount-pill empty">Lägg till varor för att visa belopp</div>';
+    var noteHtml = swishQrNote
+      ? '<div class="swish-hint" style="color:var(--green);font-weight:700;">' + esc(swishQrNote) + '</div>'
+      : '<div class="swish-hint">Tryck på QR-koden för helskärm · Kontrollera mottagen Swish innan du bekräftar.</div>';
+    return '' +
+      amountHtml +
+      '<button class="swish-qr-btn" data-swish-act="fullscreen" type="button" aria-label="Visa stor Swish QR-kod" title="Tryck för helskärm">' +
+        '<img class="swish-qr-img" src="' + swishQrDataUrl + '" alt="Din beskurna Swish QR-kod">' +
+      '</button>' +
+      noteHtml +
+      '<div class="swish-qr-actions">' +
+        '<button class="swish-act-btn" data-swish-act="upload" type="button">Byt QR-bild</button>' +
+        '<button class="swish-act-btn danger" data-swish-act="remove" type="button">Ta bort</button>' +
+      '</div>';
   }
 
   function updateSwishAndCashUI() {
     var total = cartTotal();
-    var payload = getSwishPayload();
-    var svgSmall = QRGen.toSvg(payload, 88);
-    var dQr = document.getElementById("swishQrDesk");
-    var mQr = document.getElementById("swishQrMob");
-    if (dQr) dQr.innerHTML = svgSmall;
-    if (mQr) mQr.innerHTML = svgSmall;
-    var label = total > 0 ? ("Belopp i QR: " + total + " kr · " + payload) : ("Öppet belopp · " + payload);
-    var dPl = document.getElementById("swishPayloadDesk");
-    var mPl = document.getElementById("swishPayloadMob");
-    if (dPl) dPl.textContent = label;
-    if (mPl) mPl.textContent = label;
+    var boxHtml = buildSwishBoxHtml(total);
+    var dBox = document.getElementById("swishBoxDesk");
+    var mBox = document.getElementById("mSwishInfo");
+    if (dBox) dBox.innerHTML = boxHtml;
+    if (mBox) mBox.innerHTML = boxHtml;
 
-    var cDesk = document.getElementById("cashBoxDesk");
-    var cMob = document.getElementById("cashBoxMob");
-    if (cDesk) cDesk.classList.toggle("visible", payMethod === "Kontant");
-    if (cMob) cMob.classList.toggle("visible", payMethod === "Kontant");
+    var stStatus = document.getElementById("settingsSwishQrStatus");
+    if (stStatus) stStatus.textContent = swishQrDataUrl ? "Sparad (lokalt)" : "Ingen uppladdad";
+    var stRem = document.getElementById("btnSettingsRemoveQr");
+    if (stRem) stRem.disabled = !swishQrDataUrl;
 
+    var dCash = document.getElementById("cashBoxDesk");
+    var mCash = document.getElementById("cashBoxMob");
+    if (dCash) dCash.classList.toggle("visible", payMethod === "Kontant");
+    if (mCash) mCash.classList.toggle("visible", payMethod === "Kontant");
     var diff = cashReceived - total;
-    var msg = total === 0 ? "Lägg till varor för att räkna växel" :
-      (cashReceived <= 0 ? "Ange mottaget belopp ovan" :
-      (diff >= 0 ? ("Växel tillbaka: " + diff + " kr") : ("Saknas: " + Math.abs(diff) + " kr")));
-    var outD = document.getElementById("cashChangeDesk");
-    var outM = document.getElementById("cashChangeMob");
-    if (outD) outD.textContent = msg;
-    var chipHtml = cashBills.map(function(b, i) { return '<button class="cash-chip" type="button" data-idx="' + i + '" aria-label="Ta bort ' + b + ' kr">' + b + ' kr &times;</button>'; }).join("");
-    ["cashChipsDesk", "cashChipsMob"].forEach(function(id) { var el = document.getElementById(id); if (el) el.innerHTML = chipHtml; });
-    document.querySelectorAll(".cash-tool-btn").forEach(function(b) { b.disabled = b.dataset.cashtool === "undo" ? !cashBills.length : cashReceived <= 0; });
-    if (outM) outM.textContent = msg;
-
-    document.body.classList.toggle("sunlight-mode", Boolean(state.settings && state.settings.sunlight));
-    ["btnSunlightDesk", "btnSunlightMob"].forEach(function(id) {
-      var b = document.getElementById(id);
-      if (b) b.setAttribute("aria-pressed", String(Boolean(state.settings && state.settings.sunlight)));
+    var msg, isShort = false;
+    if (total === 0) { msg = "Lägg till varor för att räkna växel"; }
+    else if (cashReceived === 0) { msg = "Ange mottaget kontantbelopp (" + total + " kr att betala)"; }
+    else if (diff < 0) { msg = "Saknas: " + Math.abs(diff) + " kr"; isShort = true; }
+    else { msg = "Växel tillbaka: " + diff + " kr"; }
+    ["cashChangeDesk", "cashChangeMob"].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) { el.textContent = msg; el.classList.toggle("short", isShort); }
+    });
+    var chipsHtml = cashBills.length ? cashBills.map(function(b, i) {
+      return '<button type="button" class="cash-chip" data-idx="' + i + '" aria-label="Ta bort ' + b + ' kr">' + b + ' kr <span>&times;</span></button>';
+    }).join("") : "";
+    ["cashChipsDesk", "cashChipsMob"].forEach(function(id) {
+      var el = document.getElementById(id); if (el) el.innerHTML = chipsHtml;
     });
   }
 
   function openQrFullscreen() {
-    var payload = getSwishPayload();
+    if (!swishQrDataUrl) return;
     var total = cartTotal();
-    document.getElementById("qrFullSvg").innerHTML = QRGen.toSvg(payload, 230);
-    document.getElementById("qrFullMeta").textContent = state.swishNumber + (total > 0 ? (" · " + total + " kr") : " · Valfritt belopp");
+    document.getElementById("qrFullSvg").innerHTML = '<img class="swish-qr-img" style="width:min(78vw,300px);" src="' + swishQrDataUrl + '" alt="Swish QR-kod i helskärm">';
+    document.getElementById("qrFullMeta").textContent = total > 0 ? ("Att swisha: " + total + " kr") : "Valfritt belopp";
     document.getElementById("qrFullModal").classList.add("open");
   }
 
@@ -1501,10 +1573,29 @@ body.reduced-motion .vk-card{animation:none}
       showFeedback(state.settings.sunlight ? "Solljusläge aktiverat (högkontrast)." : "Standardtema aktiverat.");
     });
   });
-  ["swishQrDesk", "swishQrMob"].forEach(function(id) {
+  ["swishBoxDesk", "mSwishInfo"].forEach(function(id) {
     var el = document.getElementById(id);
-    if (el) el.addEventListener("click", openQrFullscreen);
+    if (!el) return;
+    el.addEventListener("click", function(e) {
+      var btn = e.target.closest("[data-swish-act]");
+      if (!btn) return;
+      var act = btn.dataset.swishAct;
+      if (act === "upload") triggerSwishQrUpload();
+      else if (act === "remove") removeSwishQrImage();
+      else if (act === "fullscreen") openQrFullscreen();
+    });
   });
+  var swishFileInp = document.getElementById("swishQrFileInput");
+  if (swishFileInp) {
+    swishFileInp.addEventListener("change", function(e) {
+      var f = e.target.files && e.target.files[0];
+      if (f) processSwishQrFile(f);
+    });
+  }
+  var btnSetUp = document.getElementById("btnSettingsUploadQr");
+  if (btnSetUp) btnSetUp.addEventListener("click", triggerSwishQrUpload);
+  var btnSetRem = document.getElementById("btnSettingsRemoveQr");
+  if (btnSetRem) btnSetRem.addEventListener("click", removeSwishQrImage);
   document.getElementById("btnCloseQrModal").addEventListener("click", function() {
     document.getElementById("qrFullModal").classList.remove("open");
   });

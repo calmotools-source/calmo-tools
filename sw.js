@@ -1,4 +1,4 @@
-const CACHE_NAME = 'calmo-tools-v7-7-lop-cash-mxzavquq';
+const CACHE_NAME = 'calmo-tools-v7-8-lop-swish-autocrop';
 const CORE_ASSETS = [
   './',
   './index.html',
