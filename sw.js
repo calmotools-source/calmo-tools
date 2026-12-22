@@ -1,4 +1,4 @@
-const CACHE_NAME = 'calmo-tools-v7-3-fly';
+const CACHE_NAME = 'calmo-tools-v7-3-fly-1797978913115';
 const CORE_ASSETS = [
   './',
   './index.html',
