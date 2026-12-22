@@ -1,4 +1,4 @@
-const CACHE_NAME = 'calmo-tools-v7-9-lop-bills-grouped';
+const CACHE_NAME = 'calmo-tools-v7-10-lop-chip-x';
 const CORE_ASSETS = [
   './',
   './index.html',
