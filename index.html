@@ -476,7 +476,19 @@
         scroll-behavior: auto !important;
       }
     }
-  </style>
+  
+/* Disable iOS Safari double-tap zoom & 300ms tap delay across all interactive elements */
+html, body, button, a, input, select, textarea, label, [role="button"], [tabindex] {
+  touch-action: manipulation;
+}
+@media (max-width: 768px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+}
+</style>
 </head>
 <body>
   <div class="wrap">
