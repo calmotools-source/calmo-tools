@@ -24,7 +24,7 @@ b64_dir = src_root / "scripts" / "assets_b64"
 for b64_file in sorted(b64_dir.glob("*.b64")):
     target_name = b64_file.name[:-4]
     raw = base64.b64decode(b64_file.read_text(encoding="ascii"))
-    if target_name.startswith("store_") and target_name.endswith(".webp"):
+    if target_name.startswith("store_") and (target_name.endswith(".webp") or target_name.endswith(".png")):
         (store_dir / target_name[len("store_"):]).write_bytes(raw)
     elif target_name.endswith(".png"):
         (icons_dir / target_name).write_bytes(raw)

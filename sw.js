@@ -1,4 +1,4 @@
-const CACHE_NAME = 'calmo-tools-v7-16-logo-v2';
+const CACHE_NAME = 'calmo-tools-v7-17-storefront-v2-1';
 const CORE_ASSETS = [
   './',
   './index.html',
