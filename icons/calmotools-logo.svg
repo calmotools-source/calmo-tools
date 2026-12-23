@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="CalmoTools">
+  <defs>
+    <!-- Deep Scandinavian forest-green backdrop with rich radial depth -->
+    <radialGradient id="bgGlow" cx="30%" cy="22%" r="85%">
+      <stop offset="0%" stop-color="#277952"/>
+      <stop offset="46%" stop-color="#144B30"/>
+      <stop offset="100%" stop-color="#0A281A"/>
+    </radialGradient>
+
+    <!-- Warm golden-emerald ambient glow behind the mark -->
+    <radialGradient id="emblemAura" cx="58%" cy="50%" r="44%">
+      <stop offset="0%" stop-color="#F4D35E" stop-opacity="0.24"/>
+      <stop offset="52%" stop-color="#2D8B5E" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#0A281A" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Soft top glass sheen -->
+    <linearGradient id="topSheen" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.14"/>
+      <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.02"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Outer squircle bezel (web SVG only) -->
+    <linearGradient id="rimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#B0EBCB" stop-opacity="0.65"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#F4D35E" stop-opacity="0.38"/>
+    </linearGradient>
+
+    <!-- Frosted 3D glass circular lens behind the emblem (harmonizes with BOTH circles & squircles) -->
+    <linearGradient id="glassLens" x1="16%" y1="10%" x2="84%" y2="90%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.19"/>
+      <stop offset="48%" stop-color="#D7F3E3" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#071F14" stop-opacity="0.22"/>
+    </linearGradient>
+    <linearGradient id="glassLensBorder" x1="10%" y1="5%" x2="90%" y2="95%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.52"/>
+      <stop offset="48%" stop-color="#FFFFFF" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#F4D35E" stop-opacity="0.38"/>
+    </linearGradient>
+
+    <!-- Warm cream 3D-glass sculptural C -->
+    <linearGradient id="creamC" x1="20%" y1="10%" x2="82%" y2="92%">
+      <stop offset="0%" stop-color="#FFFDF9"/>
+      <stop offset="50%" stop-color="#FBF3E4"/>
+      <stop offset="100%" stop-color="#E6D5B8"/>
+    </linearGradient>
+
+    <!-- Specular glass highlight along top-left arc of C -->
+    <linearGradient id="cSpecular" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Luminous golden-yellow 3D Nordic spark -->
+    <linearGradient id="goldSpark" x1="18%" y1="10%" x2="86%" y2="90%">
+      <stop offset="0%" stop-color="#FFF5BD"/>
+      <stop offset="42%" stop-color="#F4D35E"/>
+      <stop offset="100%" stop-color="#D69B1E"/>
+    </linearGradient>
+
+    <filter id="lensShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#04140C" flood-opacity="0.46"/>
+    </filter>
+    <filter id="emblemShadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#03110A" flood-opacity="0.50"/>
+    </filter>
+    <filter id="sparkGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0" dy="5" stdDeviation="12" flood-color="#F4D35E" flood-opacity="0.48"/>
+    </filter>
+  </defs>
+
+  <!-- Rich forest-green backdrop -->
+  <rect x="0" y="0" width="512" height="512" rx="118" fill="url(#bgGlow)"/>
+  <rect x="0" y="0" width="512" height="512" rx="118" fill="url(#emblemAura)"/>
+  <path d="M0 0 H512 V225 Q256 280 0 205 Z" fill="url(#topSheen)" clip-path="inset(0 round 118px)"/>
+
+  <!-- Tactile circular frosted 3D glass lens -->
+  <g filter="url(#lensShadow)">
+    <circle cx="256" cy="256" r="186" fill="url(#glassLens)" stroke="url(#glassLensBorder)" stroke-width="2.75"/>
+  </g>
+
+  <!-- Bold warm-cream sculptural C (optically balanced with spark) -->
+  <g filter="url(#emblemShadow)">
+    <path
+      d="M 318 175 A 104 104 0 1 0 318 337"
+      fill="none"
+      stroke="url(#creamC)"
+      stroke-width="60"
+      stroke-linecap="round"
+    />
+    <!-- Crisp inner specular sheen -->
+    <path
+      d="M 310 166 A 104 104 0 0 0 148 238"
+      fill="none"
+      stroke="url(#cSpecular)"
+      stroke-width="14"
+      stroke-linecap="round"
+      opacity="0.78"
+    />
+  </g>
+
+  <!-- Luminous golden-yellow 4-point Nordic calm-spark cleanly floating in the opening of C -->
+  <g filter="url(#sparkGlow)">
+    <path
+      d="M 346 206
+         C 349 236 357 249 392 256
+         C 357 263 349 276 346 306
+         C 343 276 335 263 300 256
+         C 335 249 343 236 346 206 Z"
+      fill="url(#goldSpark)"
+    />
+    <!-- Glossy inner facet -->
+    <path
+      d="M 346 222
+         C 348 240 353 248 372 253
+         C 353 256 348 261 346 276
+         C 344 261 339 256 320 253
+         C 339 248 344 240 346 222 Z"
+      fill="#FFFCE8"
+      opacity="0.62"
+    />
+  </g>
+
+  <rect x="7" y="7" width="498" height="498" rx="112" fill="none" stroke="url(#rimGrad)" stroke-width="4.5" opacity="0.72"/>
+</svg>
